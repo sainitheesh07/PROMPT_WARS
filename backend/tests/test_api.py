@@ -1,9 +1,15 @@
+import base64
+import json
 import os
 import sys
 import uuid
 
 import pytest
+from fastapi import HTTPException
+from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials
+from pydantic import ValidationError
+from starlette.requests import Request
 
 BACKEND_DIR = os.path.dirname(os.path.dirname(__file__))
 if BACKEND_DIR not in sys.path:
@@ -13,7 +19,7 @@ TEST_DB = os.path.join(BACKEND_DIR, "test_careeros.db")
 os.environ["SQLITE_PATH"] = TEST_DB
 
 from app.database import init_db
-from app.main import health_check, on_startup
+from app.main import add_security_headers, app, health_check, on_startup
 from app.models.schemas import (
     AgentChatInput,
     CareerSimulationInput,
@@ -24,15 +30,19 @@ from app.models.schemas import (
     InterviewSessionFinalizeInput,
     OnboardingPayload,
     OpportunityBookmarkInput,
+    ProfileUpdate,
     ProjectCreate,
+    ProjectUpdate,
     QuizSubmission,
     ResumeMatchInput,
     RoadmapMilestoneUpdate,
     SelectTargetRoleInput,
+    UserLogin,
     UserRegister,
 )
 from app.routers import agent, auth, discovery, learning, opportunities, profile, projects, roadmap
-from app.services.auth_service import get_current_user
+from app.services.auth_service import create_access_token, decode_access_token, get_current_user
+from app.services.github_verifier import parse_github_url
 
 
 @pytest.fixture(scope="module", autouse=True)
@@ -249,3 +259,103 @@ def test_end_to_end_new_student_closed_loop():
     pub = profile.get_public_portfolio(username)
     assert pub["user"]["full_name"] == "Priya Nair"
     assert len(pub["verified_badges"]) >= 1
+
+
+def test_security_headers_auth_guard_and_cors_config():
+    # Verify security headers middleware injects hardened headers
+    scope = {"type": "http", "method": "GET", "path": "/health", "headers": []}
+    req = Request(scope)
+
+    async def dummy_call_next(_request):
+        return JSONResponse({"status": "ok"})
+
+    coro = add_security_headers(req, dummy_call_next)
+    try:
+        coro.send(None)
+        raise AssertionError("Expected security middleware coroutine to return synchronously")
+    except StopIteration as stop:
+        res = stop.value
+
+    assert res.headers.get("x-content-type-options") == "nosniff"
+    assert res.headers.get("x-frame-options") == "DENY"
+    assert res.headers.get("referrer-policy") == "strict-origin-when-cross-origin"
+
+    # Verify missing or invalid credentials are rejected with 401
+    with pytest.raises(HTTPException) as exc_missing:
+        get_current_user(None)
+    assert exc_missing.value.status_code == 401
+
+    with pytest.raises(HTTPException) as exc_bad:
+        get_current_user(HTTPAuthorizationCredentials(scheme="Bearer", credentials="invalid.jwt.token"))
+    assert exc_bad.value.status_code == 401
+
+    # Verify CORS middleware does not combine wildcard '*' with allow_credentials=True
+    cors_mw = [m for m in app.user_middleware if "CORSMiddleware" in str(m.cls)]
+    assert len(cors_mw) == 1
+    assert "*" not in cors_mw[0].options.get("allow_origins", [])
+
+
+def test_auth_validation_and_jwt_hardening():
+    with pytest.raises(ValidationError):
+        UserRegister(email="not-an-email", password="password123", full_name="Invalid Email")
+
+    email = "sec_%s@careeros.test" % uuid.uuid4().hex[:6]
+    auth.register(UserRegister(email=email, password="password123", full_name="Security Tester"))
+
+    with pytest.raises(HTTPException) as dup_exc:
+        auth.register(UserRegister(email=email, password="password123", full_name="Security Tester"))
+    assert dup_exc.value.status_code == 409
+
+    with pytest.raises(HTTPException) as bad_pw:
+        auth.login(UserLogin(email=email, password="wrong-password"))
+    assert bad_pw.value.status_code == 401
+
+    token = create_access_token("user-123", email)
+    assert decode_access_token(token)["sub"] == "user-123"
+    assert decode_access_token(token + "tamper") is None
+
+    # Reject forged alg=none JWT
+    none_header = base64.urlsafe_b64encode(json.dumps({"alg": "none", "typ": "JWT"}).encode()).rstrip(b"=").decode()
+    parts = token.split(".")
+    forged = "%s.%s.%s" % (none_header, parts[1], parts[2])
+    assert decode_access_token(forged) is None
+
+
+def test_url_validation_and_github_parser():
+    with pytest.raises(ValidationError):
+        OnboardingPayload(college="NIT", github_url="javascript:alert(1)")
+
+    with pytest.raises(ValidationError):
+        ProfileUpdate(linkedin_url="javascript:alert(1)")
+
+    with pytest.raises(ValidationError):
+        ProjectCreate(title="Bad URL", description="Test", live_url="data:text/html,<script>alert(1)</script>")
+
+    assert parse_github_url("https://github.com/sainitheesh07/PROMPT_WARS.git") == ("sainitheesh07", "PROMPT_WARS")
+    assert parse_github_url("https://evil.com/github.com/owner/repo") is None
+    assert parse_github_url("not-a-url") is None
+
+
+def test_cross_user_isolation():
+    user_a_reg = auth.register(
+        UserRegister(email="a_%s@careeros.test" % uuid.uuid4().hex[:6], password="password123", full_name="User Alpha")
+    )
+    user_b_reg = auth.register(
+        UserRegister(email="b_%s@careeros.test" % uuid.uuid4().hex[:6], password="password123", full_name="User Beta")
+    )
+    user_a = _auth_user(user_a_reg["access_token"])
+    user_b = _auth_user(user_b_reg["access_token"])
+
+    created = projects.create_project(
+        ProjectCreate(title="Alpha Private Build", description="A private student project."),
+        current_user=user_a,
+    )
+    proj_id = created["project"]["id"]
+
+    with pytest.raises(HTTPException) as exc_update:
+        projects.update_project(proj_id, ProjectUpdate(title="Hacked"), current_user=user_b)
+    assert exc_update.value.status_code == 404
+
+    with pytest.raises(HTTPException) as exc_eval:
+        projects.evaluate_project(proj_id, current_user=user_b)
+    assert exc_eval.value.status_code == 404

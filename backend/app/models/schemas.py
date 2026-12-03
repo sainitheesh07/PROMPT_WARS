@@ -1,12 +1,33 @@
+import re
 from typing import Any, Dict, List, Optional
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, validator
+
+_EMAIL_RE = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
+
+
+def _validate_optional_http_url(value: Optional[str]) -> Optional[str]:
+    if value is None:
+        return None
+    cleaned = value.strip()
+    if not cleaned:
+        return ""
+    if not re.match(r"^https?://[^\s]+$", cleaned, re.IGNORECASE):
+        raise ValueError("URL must start with http:// or https://")
+    return cleaned
 
 
 class UserRegister(BaseModel):
-    email: str = Field(..., min_length=4)
-    password: str = Field(..., min_length=6)
-    full_name: str = Field(..., min_length=2)
+    email: str = Field(..., min_length=4, max_length=254)
+    password: str = Field(..., min_length=6, max_length=128)
+    full_name: str = Field(..., min_length=2, max_length=120)
     username: Optional[str] = None
+
+    @validator("email")
+    def validate_email_format(cls, v: str) -> str:
+        cleaned = v.strip().lower()
+        if not _EMAIL_RE.match(cleaned):
+            raise ValueError("Please provide a valid email address.")
+        return cleaned
 
 
 class UserLogin(BaseModel):
@@ -30,6 +51,10 @@ class OnboardingPayload(BaseModel):
     linkedin_url: str = ""
     bio: str = ""
 
+    @validator("github_url", "linkedin_url")
+    def validate_urls(cls, v: str) -> str:
+        return _validate_optional_http_url(v) or ""
+
 
 class ProfileUpdate(BaseModel):
     full_name: Optional[str] = None
@@ -47,6 +72,10 @@ class ProfileUpdate(BaseModel):
     github_url: Optional[str] = None
     linkedin_url: Optional[str] = None
     interests: Optional[List[str]] = None
+
+    @validator("github_url", "linkedin_url")
+    def validate_urls(cls, v: Optional[str]) -> Optional[str]:
+        return _validate_optional_http_url(v)
 
 
 class SkillUpsert(BaseModel):
@@ -107,6 +136,10 @@ class ProjectCreate(BaseModel):
     live_url: str = ""
     status: str = "in_progress"
 
+    @validator("github_url", "live_url")
+    def validate_urls(cls, v: str) -> str:
+        return _validate_optional_http_url(v) or ""
+
 
 class ProjectUpdate(BaseModel):
     title: Optional[str] = None
@@ -119,6 +152,10 @@ class ProjectUpdate(BaseModel):
     live_url: Optional[str] = None
     status: Optional[str] = None
     is_featured: Optional[bool] = None
+
+    @validator("github_url", "live_url")
+    def validate_urls(cls, v: Optional[str]) -> Optional[str]:
+        return _validate_optional_http_url(v)
 
 
 class OpportunityBookmarkInput(BaseModel):

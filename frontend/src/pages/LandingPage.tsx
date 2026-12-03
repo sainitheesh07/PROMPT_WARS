@@ -30,12 +30,16 @@ export const LandingPage: React.FC = () => {
   const navigate = useNavigate();
   const { user, demoLogin } = useAuth();
   const [busy, setBusy] = useState(false);
+  const [demoError, setDemoError] = useState("");
 
   const handleDemo = async () => {
     setBusy(true);
+    setDemoError("");
     try {
       await demoLogin();
       navigate("/dashboard");
+    } catch (err: any) {
+      setDemoError(err?.message || "Unable to connect to CareerOS server. Please retry in a moment.");
     } finally {
       setBusy(false);
     }
@@ -43,6 +47,12 @@ export const LandingPage: React.FC = () => {
 
   return (
     <div className="min-h-screen bg-ivory text-charcoal">
+      <a
+        href="#landing-main"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-petrol focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-ivory"
+      >
+        Skip to main content
+      </a>
       {/* Editorial Top Bar */}
       <header className="border-b border-ivory-border bg-ivory/95">
         <div className="mx-auto flex max-w-7xl items-center justify-between px-6 py-4">
@@ -75,11 +85,12 @@ export const LandingPage: React.FC = () => {
       </header>
 
       {/* Hero Section */}
+      <main id="landing-main">
       <section className="mx-auto max-w-7xl px-6 pb-16 pt-14 lg:pt-20">
         <div className="grid items-center gap-12 lg:grid-cols-12">
           <div className="lg:col-span-7">
             <div className="inline-flex items-center gap-2 rounded-full border border-petrol/20 bg-ivory-paper px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider text-petrol">
-              <Activity className="h-3.5 w-3.5 text-vermilion" />
+              <Activity className="h-3.5 w-3.5 text-vermilion" aria-hidden="true" />
               From Career Confusion to Career Clarity
             </div>
             <h1 className="mt-6 font-serif text-4xl font-semibold leading-[1.1] text-charcoal sm:text-5xl lg:text-6xl">
@@ -93,12 +104,20 @@ export const LandingPage: React.FC = () => {
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <button onClick={handleDemo} disabled={busy} className="btn-primary px-6 py-3 text-base">
                 {busy ? "Preparing Demo Persona..." : "Try Live Demo (Aarav, Sem 6 CSE)"}
-                <ArrowRight className="h-4 w-4" />
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
               <button onClick={() => navigate("/auth?mode=register")} className="btn-secondary px-6 py-3 text-base">
                 Start New Student Journey
               </button>
             </div>
+            {demoError && (
+              <div
+                role="alert"
+                className="mt-4 rounded-lg border border-vermilion/30 bg-vermilion-soft px-4 py-2.5 text-xs font-medium text-vermilion"
+              >
+                {demoError}
+              </div>
+            )}
             <div className="mt-8 flex flex-wrap gap-6 text-xs font-medium text-charcoal-muted">
               <span className="flex items-center gap-1.5">
                 <CheckCircle2 className="h-4 w-4 text-sage-dark" /> Real SQLite/Postgres persistence
@@ -192,6 +211,7 @@ export const LandingPage: React.FC = () => {
           </div>
         </div>
       </section>
+      </main>
     </div>
   );
 };

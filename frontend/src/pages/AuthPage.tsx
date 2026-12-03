@@ -88,9 +88,11 @@ export const AuthPage: React.FC = () => {
         </div>
 
         <div className="p-8 md:col-span-7">
-          <div className="flex gap-2 rounded-lg border border-ivory-border bg-ivory p-1">
+          <div role="tablist" aria-label="Authentication mode" className="flex gap-2 rounded-lg border border-ivory-border bg-ivory p-1">
             <button
               type="button"
+              role="tab"
+              aria-selected={mode === "login"}
               onClick={() => setMode("login")}
               className={`flex-1 rounded-md py-2 text-sm font-semibold transition ${
                 mode === "login" ? "bg-white text-charcoal shadow-sm" : "text-charcoal-muted"
@@ -100,6 +102,8 @@ export const AuthPage: React.FC = () => {
             </button>
             <button
               type="button"
+              role="tab"
+              aria-selected={mode === "register"}
               onClick={() => setMode("register")}
               className={`flex-1 rounded-md py-2 text-sm font-semibold transition ${
                 mode === "register" ? "bg-white text-charcoal shadow-sm" : "text-charcoal-muted"
@@ -112,11 +116,13 @@ export const AuthPage: React.FC = () => {
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             {mode === "register" && (
               <div>
-                <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-muted">
+                <label htmlFor="auth-fullname" className="block text-xs font-semibold uppercase tracking-wider text-charcoal-muted">
                   Full Name
                 </label>
                 <input
+                  id="auth-fullname"
                   required
+                  autoComplete="name"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   placeholder="e.g. Priya Nair"
@@ -126,12 +132,14 @@ export const AuthPage: React.FC = () => {
             )}
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-muted">
+              <label htmlFor="auth-email" className="block text-xs font-semibold uppercase tracking-wider text-charcoal-muted">
                 Email Address
               </label>
               <input
+                id="auth-email"
                 required
                 type="email"
+                autoComplete="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="student@college.edu"
@@ -140,13 +148,15 @@ export const AuthPage: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wider text-charcoal-muted">
+              <label htmlFor="auth-password" className="block text-xs font-semibold uppercase tracking-wider text-charcoal-muted">
                 Password
               </label>
               <input
+                id="auth-password"
                 required
                 minLength={6}
                 type="password"
+                autoComplete={mode === "register" ? "new-password" : "current-password"}
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="Minimum 6 characters"
@@ -155,7 +165,7 @@ export const AuthPage: React.FC = () => {
             </div>
 
             {error && (
-              <div className="rounded-lg border border-vermilion/30 bg-vermilion-soft px-3.5 py-2.5 text-xs font-medium text-vermilion">
+              <div role="alert" className="rounded-lg border border-vermilion/30 bg-vermilion-soft px-3.5 py-2.5 text-xs font-medium text-vermilion">
                 {error}
               </div>
             )}

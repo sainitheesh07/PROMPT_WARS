@@ -3,7 +3,7 @@ import { useParams } from "react-router-dom";
 import { Award, ExternalLink } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { Badge } from "../components/ui/Badge";
-import { apiRequest } from "../lib/api";
+import { apiRequest, safeHttpUrl } from "../lib/api";
 
 export const PublicPortfolioPage: React.FC = () => {
   const { username } = useParams();
@@ -32,8 +32,11 @@ export const PublicPortfolioPage: React.FC = () => {
     return <div className="min-h-screen bg-ivory p-12 text-center text-sm">Loading Living Portfolio...</div>;
   }
 
+  const safeGithubUrl = safeHttpUrl(data.profile.github_url);
+  const safeLinkedinUrl = safeHttpUrl(data.profile.linkedin_url);
+
   return (
-    <div className="min-h-screen bg-ivory px-4 py-12 text-charcoal">
+    <main className="min-h-screen bg-ivory px-4 py-12 text-charcoal">
       <div className="mx-auto max-w-4xl space-y-6">
         <div className="rounded-2xl border border-petrol/20 bg-petrol p-8 text-ivory shadow-editorial">
           <div className="flex flex-wrap items-start justify-between gap-4">
@@ -63,14 +66,14 @@ export const PublicPortfolioPage: React.FC = () => {
           <p className="mt-5 text-sm leading-relaxed text-ivory/90">{data.profile.bio}</p>
 
           <div className="mt-5 flex flex-wrap gap-3 text-xs">
-            {data.profile.github_url && (
-              <a href={data.profile.github_url} target="_blank" rel="noreferrer" className="rounded-lg bg-white/10 px-3 py-1.5 font-semibold hover:bg-white/20">
-                GitHub <ExternalLink className="inline h-3 w-3" />
+            {safeGithubUrl && (
+              <a href={safeGithubUrl} target="_blank" rel="noopener noreferrer" className="rounded-lg bg-white/10 px-3 py-1.5 font-semibold hover:bg-white/20">
+                GitHub <ExternalLink className="inline h-3 w-3" aria-hidden="true" />
               </a>
             )}
-            {data.profile.linkedin_url && (
-              <a href={data.profile.linkedin_url} target="_blank" rel="noreferrer" className="rounded-lg bg-white/10 px-3 py-1.5 font-semibold hover:bg-white/20">
-                LinkedIn <ExternalLink className="inline h-3 w-3" />
+            {safeLinkedinUrl && (
+              <a href={safeLinkedinUrl} target="_blank" rel="noopener noreferrer" className="rounded-lg bg-white/10 px-3 py-1.5 font-semibold hover:bg-white/20">
+                LinkedIn <ExternalLink className="inline h-3 w-3" aria-hidden="true" />
               </a>
             )}
           </div>
@@ -107,9 +110,9 @@ export const PublicPortfolioPage: React.FC = () => {
                     <Badge key={t} variant="neutral">{t}</Badge>
                   ))}
                 </div>
-                {p.github_url && (
-                  <a href={p.github_url} target="_blank" rel="noreferrer" className="text-xs font-semibold text-vermilion hover:underline">
-                    View Repository <ExternalLink className="inline h-3 w-3" />
+                {safeHttpUrl(p.github_url) && (
+                  <a href={safeHttpUrl(p.github_url)!} target="_blank" rel="noopener noreferrer" className="text-xs font-semibold text-vermilion hover:underline">
+                    View Repository <ExternalLink className="inline h-3 w-3" aria-hidden="true" />
                   </a>
                 )}
               </div>
@@ -117,6 +120,6 @@ export const PublicPortfolioPage: React.FC = () => {
           ))}
         </div>
       </div>
-    </div>
+    </main>
   );
 };

@@ -6,7 +6,8 @@ import requests
 def parse_github_url(url: str) -> Optional[Tuple[str, str]]:
     if not url:
         return None
-    m = re.search(r"github\.com/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)", url.strip())
+    cleaned = url.strip()
+    m = re.match(r"^https?://(?:www\.)?github\.com/([A-Za-z0-9_.-]+)/([A-Za-z0-9_.-]+)(?:[/?#].*)?$", cleaned)
     if not m:
         return None
     owner = m.group(1)
@@ -27,33 +28,32 @@ def inspect_github_repository(github_url: str) -> Dict[str, Any]:
     headers = {"Accept": "application/vnd.github+json", "User-Agent": "CareerOS-Verifier/1.0"}
 
     try:
-        repo_resp = requests.get(
-            "https://api.github.com/repos/%s/%s" % (owner, repo),
-            headers=headers,
-            timeout=6,
-        )
-        if repo_resp.status_code != 200:
-            return {
-                "verified": False,
-                "source": "github_unavailable",
-                "owner": owner,
-                "repo": repo,
-                "reason": "GitHub API returned HTTP %s (private repo, non-existent, or rate-limited). Using description-based rubric fallback." % repo_resp.status_code,
-            }
+        with requests.Session() as session:
+            session.headers.update(headers)
+            repo_resp = session.get(
+                "https://api.github.com/repos/%s/%s" % (owner, repo),
+                timeout=6,
+            )
+            if repo_resp.status_code != 200:
+                return {
+                    "verified": False,
+                    "source": "github_unavailable",
+                    "owner": owner,
+                    "repo": repo,
+                    "reason": "GitHub API returned HTTP %s (private repo, non-existent, or rate-limited). Using description-based rubric fallback." % repo_resp.status_code,
+                }
 
-        repo_data = repo_resp.json()
-        lang_resp = requests.get(
-            "https://api.github.com/repos/%s/%s/languages" % (owner, repo),
-            headers=headers,
-            timeout=6,
-        )
-        languages = list(lang_resp.json().keys()) if lang_resp.status_code == 200 else []
+            repo_data = repo_resp.json()
+            lang_resp = session.get(
+                "https://api.github.com/repos/%s/%s/languages" % (owner, repo),
+                timeout=6,
+            )
+            languages = list(lang_resp.json().keys()) if lang_resp.status_code == 200 else []
 
-        contents_resp = requests.get(
-            "https://api.github.com/repos/%s/%s/contents" % (owner, repo),
-            headers=headers,
-            timeout=6,
-        )
+            contents_resp = session.get(
+                "https://api.github.com/repos/%s/%s/contents" % (owner, repo),
+                timeout=6,
+            )
         file_names = []
         if contents_resp.status_code == 200 and isinstance(contents_resp.json(), list):
             file_names = [item.get("name", "").lower() for item in contents_resp.json()]

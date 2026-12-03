@@ -1,5 +1,12 @@
 const TOKEN_KEY = "careeros_jwt_token";
-const API_BASE = import.meta.env.VITE_API_URL || "";
+const API_BASE = (import.meta.env.VITE_API_URL || "").replace(/\/+$/, "");
+
+export function safeHttpUrl(url?: string | null): string | null {
+  if (!url) return null;
+  const trimmed = url.trim();
+  if (/^https?:\/\//i.test(trimmed)) return trimmed;
+  return null;
+}
 
 export function getToken(): string | null {
   return localStorage.getItem(TOKEN_KEY);

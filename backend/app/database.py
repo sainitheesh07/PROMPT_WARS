@@ -13,6 +13,8 @@ def get_schema_sql():
 def init_db():
     conn = sqlite3.connect(settings.SQLITE_PATH)
     conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA journal_mode = WAL;")
+    conn.execute("PRAGMA busy_timeout = 5000;")
     conn.execute("PRAGMA foreign_keys = ON;")
     conn.executescript(get_schema_sql())
     conn.commit()
@@ -23,6 +25,7 @@ def init_db():
 def get_db():
     conn = sqlite3.connect(settings.SQLITE_PATH, check_same_thread=False)
     conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA busy_timeout = 5000;")
     conn.execute("PRAGMA foreign_keys = ON;")
     try:
         yield conn
