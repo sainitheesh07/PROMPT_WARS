@@ -214,11 +214,11 @@ export const JobsPage: React.FC = () => {
 
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-ivory-border pt-4">
                 <div className="flex items-center gap-2">
-                  <button onClick={() => draftPitch(job.id)} className="btn-secondary text-xs">
-                    <Sparkles className="h-3.5 w-3.5 text-vermilion" /> Generate Tailored Pitch
+                  <button type="button" onClick={() => draftPitch(job.id)} className="btn-secondary text-xs">
+                    <Sparkles className="h-3.5 w-3.5 text-vermilion" aria-hidden="true" /> Generate Tailored Pitch
                   </button>
-                  <button onClick={() => setTab("interview")} className="btn-secondary text-xs">
-                    <Briefcase className="h-3.5 w-3.5 text-petrol" /> Enter Interview Arena
+                  <button type="button" onClick={() => setTab("interview")} className="btn-secondary text-xs">
+                    <Briefcase className="h-3.5 w-3.5 text-petrol" aria-hidden="true" /> Enter Interview Arena
                   </button>
                 </div>
 
@@ -258,6 +258,7 @@ export const JobsPage: React.FC = () => {
                   {prep.project_questions.map((q: any) => (
                     <button
                       key={q.id}
+                      type="button"
                       onClick={() => selectQuestion(q)}
                       className={`block w-full rounded-xl border p-3 text-left text-xs transition ${
                         selectedQ?.id === q.id
@@ -280,6 +281,7 @@ export const JobsPage: React.FC = () => {
                   {[...prep.role_questions, ...prep.behavioral_questions].map((q: any) => (
                     <button
                       key={q.id}
+                      type="button"
                       onClick={() => selectQuestion(q)}
                       className={`block w-full rounded-xl border p-3 text-left text-xs transition ${
                         selectedQ?.id === q.id
@@ -326,7 +328,7 @@ export const JobsPage: React.FC = () => {
                     </div>
                     <div className="flex items-center gap-3 font-mono text-xs text-petrol">
                       <span className="inline-flex items-center gap-1">
-                        <Clock className="h-3.5 w-3.5" /> {formatTimer(elapsedSecs)}
+                        <Clock className="h-3.5 w-3.5" aria-hidden="true" /> {formatTimer(elapsedSecs)}
                       </span>
                       <button
                         type="button"
@@ -428,7 +430,7 @@ export const JobsPage: React.FC = () => {
                       <div className="mt-3 space-y-2 text-xs">
                         {finalReport.feedback.strengths.map((s: string, i: number) => (
                           <div key={i} className="flex items-start gap-2 text-sage">
-                            <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" />
+                            <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                             <span>{s}</span>
                           </div>
                         ))}

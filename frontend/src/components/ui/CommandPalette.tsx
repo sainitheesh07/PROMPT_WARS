@@ -76,23 +76,35 @@ export const CommandPalette: React.FC<{
     }
   };
 
+  const activeOptionId = filtered[activeIndex] ? `cmd-opt-${activeIndex}` : undefined;
+
   return (
     <div
       role="dialog"
       aria-modal="true"
       aria-label="Quick Jump navigation"
       className="fixed inset-0 z-50 flex items-start justify-center bg-charcoal/40 px-4 pt-24 backdrop-blur-[2px]"
-      onClick={onClose}
     >
+      <button
+        type="button"
+        aria-label="Close quick jump modal"
+        tabIndex={-1}
+        onClick={onClose}
+        className="fixed inset-0 cursor-default bg-transparent"
+      />
       <div
-        className="w-full max-w-lg overflow-hidden rounded-xl border border-ivory-border bg-ivory-paper shadow-2xl"
-        onClick={(e) => e.stopPropagation()}
+        role="document"
+        className="relative z-10 w-full max-w-lg overflow-hidden rounded-xl border border-ivory-border bg-ivory-paper shadow-2xl"
         onKeyDown={handleKeyDown}
       >
         <div className="flex items-center gap-3 border-b border-ivory-border px-4 py-3">
           <Search className="h-4 w-4 text-charcoal-muted" aria-hidden="true" />
           <input
             autoFocus
+            role="combobox"
+            aria-expanded="true"
+            aria-controls="command-palette-listbox"
+            aria-activedescendant={activeOptionId}
             aria-label="Search CareerOS modules"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -103,7 +115,7 @@ export const CommandPalette: React.FC<{
             ESC
           </kbd>
         </div>
-        <div role="listbox" aria-label="CareerOS modules" className="max-h-80 overflow-y-auto p-2">
+        <div id="command-palette-listbox" role="listbox" aria-label="CareerOS modules" className="max-h-80 overflow-y-auto p-2">
           {filtered.length === 0 ? (
             <p className="px-3 py-6 text-center text-sm text-charcoal-muted">
               No matching CareerOS modules.
@@ -115,6 +127,7 @@ export const CommandPalette: React.FC<{
               return (
                 <button
                   key={item.route}
+                  id={`cmd-opt-${idx}`}
                   type="button"
                   role="option"
                   aria-selected={isSelected}

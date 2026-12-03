@@ -81,6 +81,7 @@ export const ProfilePage: React.FC = () => {
       actions={
         <div className="no-print flex items-center gap-2">
           <button
+            type="button"
             onClick={() => {
               navigator.clipboard.writeText(publicUrl);
               setCopied(true);
@@ -88,10 +89,10 @@ export const ProfilePage: React.FC = () => {
             }}
             className="btn-secondary text-xs"
           >
-            <Share2 className="h-3.5 w-3.5" /> {copied ? "Link Copied ✓" : "Copy Living Link"}
+            <Share2 className="h-3.5 w-3.5" aria-hidden="true" /> {copied ? "Link Copied ✓" : "Copy Living Link"}
           </button>
-          <button onClick={() => window.print()} className="btn-petrol text-xs">
-            <Printer className="h-3.5 w-3.5" /> Export / Print Resume
+          <button type="button" onClick={() => window.print()} className="btn-petrol text-xs">
+            <Printer className="h-3.5 w-3.5" aria-hidden="true" /> Export / Print Resume
           </button>
         </div>
       }
@@ -138,7 +139,7 @@ export const ProfilePage: React.FC = () => {
               ))}
               {verifiedBadges.map((b) => (
                 <Badge key={b} variant="petrol">
-                  <Award className="h-3 w-3" /> {b} Badge
+                  <Award className="h-3 w-3" aria-hidden="true" /> {b} Badge
                 </Badge>
               ))}
             </div>

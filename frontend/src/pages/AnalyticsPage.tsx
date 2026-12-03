@@ -20,7 +20,11 @@ export const AnalyticsPage: React.FC = () => {
   const [data, setData] = useState<any>(null);
 
   useEffect(() => {
-    apiRequest("/api/analytics/overview").then(setData);
+    const controller = new AbortController();
+    apiRequest("/api/analytics/overview", { signal: controller.signal })
+      .then(setData)
+      .catch(() => {});
+    return () => controller.abort();
   }, []);
 
   if (!data) {
@@ -133,6 +137,25 @@ export const AnalyticsPage: React.FC = () => {
             </Badge>
           ))}
         </div>
+        <table className="sr-only">
+          <caption>Target role skill benchmark comparison data</caption>
+          <thead>
+            <tr>
+              <th scope="col">Skill</th>
+              <th scope="col">Current</th>
+              <th scope="col">Target</th>
+            </tr>
+          </thead>
+          <tbody>
+            {data.skill_gaps.map((g: any) => (
+              <tr key={g.skill_name}>
+                <td>{g.skill_name}</td>
+                <td>{g.current}%</td>
+                <td>{g.target}%</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       </div>
 
       <div className="mt-6">

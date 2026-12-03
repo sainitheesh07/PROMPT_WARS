@@ -74,7 +74,7 @@ export const UnlockMap: React.FC = () => {
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-ivory-border pb-4">
         <div>
           <div className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-vermilion" />
+            <Sparkles className="h-4 w-4 text-vermilion" aria-hidden="true" />
             <h2 className="font-serif text-xl font-semibold">
               Interactive Unlock Map ({graph.target_role})
             </h2>
@@ -95,7 +95,7 @@ export const UnlockMap: React.FC = () => {
         <div>
           <div className="mb-2.5 flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-charcoal-muted">
             <span>1. Foundation Skills</span>
-            <ArrowRight className="h-3.5 w-3.5" />
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </div>
           <div className="space-y-2.5">
             {graph.skills.map((s) => (
@@ -116,7 +116,7 @@ export const UnlockMap: React.FC = () => {
         <div>
           <div className="mb-2.5 flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-charcoal-muted">
             <span>2. Proof-of-Work Builds</span>
-            <ArrowRight className="h-3.5 w-3.5" />
+            <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
           </div>
           <div className="space-y-2.5">
             {graph.projects.map((p) => (
@@ -149,9 +149,9 @@ export const UnlockMap: React.FC = () => {
                   <span className="truncate">{o.label}</span>
                   <span className="flex shrink-0 items-center gap-1 font-mono">
                     {o.status === "verified" ? (
-                      <CheckCircle2 className="h-3.5 w-3.5 text-sage-dark" />
+                      <CheckCircle2 className="h-3.5 w-3.5 text-sage-dark" aria-hidden="true" />
                     ) : (
-                      <Lock className="h-3.5 w-3.5 text-vermilion" />
+                      <Lock className="h-3.5 w-3.5 text-vermilion" aria-hidden="true" />
                     )}
                     {o.match_score}%
                   </span>

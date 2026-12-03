@@ -9,6 +9,7 @@ from app.services.catalog import CAREER_ROLES, ROLE_BY_ID
 from app.services.scoring_engine import (
     compute_career_pulse,
     generate_adaptive_roadmap,
+    insert_roadmap_milestones,
     load_student_context,
     score_career_discovery,
     utc_now,
@@ -73,18 +74,7 @@ def select_target_role(payload: SelectTargetRoleInput, current_user=Depends(get_
                 int(ctx["profile"].get("target_timeline_weeks") or 12),
                 int(ctx["profile"].get("hours_per_week") or 12),
             )
-            for m in milestones:
-                db.execute(
-                    """INSERT INTO roadmap_milestones (
-                        id, user_id, role_id, phase, week_number, title, description,
-                        milestone_type, prerequisites_json, skills_gained_json, estimated_hours, status
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-                    (
-                        m["id"], uid, m["role_id"], m["phase"], m["week_number"], m["title"], m["description"],
-                        m["milestone_type"], json.dumps(m["prerequisites"]), json.dumps(m["skills_gained"]),
-                        m["estimated_hours"], m["status"],
-                    ),
-                )
+            insert_roadmap_milestones(db, uid, milestones)
         ctx = load_student_context(db, uid)
         pulse = compute_career_pulse(ctx)
         role = ROLE_BY_ID[payload.role_id]

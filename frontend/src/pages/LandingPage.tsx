@@ -67,15 +67,15 @@ export const LandingPage: React.FC = () => {
           </div>
           <div className="flex items-center gap-3">
             {user ? (
-              <button onClick={() => navigate("/dashboard")} className="btn-petrol">
-                Open Workspace <ArrowRight className="h-4 w-4" />
+              <button type="button" onClick={() => navigate("/dashboard")} className="btn-petrol">
+                Open Workspace <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
             ) : (
               <>
-                <button onClick={() => navigate("/auth")} className="btn-secondary">
+                <button type="button" onClick={() => navigate("/auth")} className="btn-secondary">
                   Sign In
                 </button>
-                <button onClick={handleDemo} disabled={busy} className="btn-primary">
+                <button type="button" onClick={handleDemo} disabled={busy} className="btn-primary">
                   {busy ? "Loading Demo..." : "Launch Live Demo"}
                 </button>
               </>
@@ -102,11 +102,11 @@ export const LandingPage: React.FC = () => {
               the exact skill or project blocking you, and turns daily learning into verified Proof-of-Work.
             </p>
             <div className="mt-8 flex flex-wrap items-center gap-4">
-              <button onClick={handleDemo} disabled={busy} className="btn-primary px-6 py-3 text-base">
+              <button type="button" onClick={handleDemo} disabled={busy} className="btn-primary px-6 py-3 text-base">
                 {busy ? "Preparing Demo Persona..." : "Try Live Demo (Aarav, Sem 6 CSE)"}
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </button>
-              <button onClick={() => navigate("/auth?mode=register")} className="btn-secondary px-6 py-3 text-base">
+              <button type="button" onClick={() => navigate("/auth?mode=register")} className="btn-secondary px-6 py-3 text-base">
                 Start New Student Journey
               </button>
             </div>
@@ -120,13 +120,13 @@ export const LandingPage: React.FC = () => {
             )}
             <div className="mt-8 flex flex-wrap gap-6 text-xs font-medium text-charcoal-muted">
               <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-sage-dark" /> Real SQLite/Postgres persistence
+                <CheckCircle2 className="h-4 w-4 text-sage-dark" aria-hidden="true" /> Real SQLite/Postgres persistence
               </span>
               <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-sage-dark" /> Transparent readiness formula
+                <CheckCircle2 className="h-4 w-4 text-sage-dark" aria-hidden="true" /> Transparent readiness formula
               </span>
               <span className="flex items-center gap-1.5">
-                <CheckCircle2 className="h-4 w-4 text-sage-dark" /> Project-grounded AI mentor
+                <CheckCircle2 className="h-4 w-4 text-sage-dark" aria-hidden="true" /> Project-grounded AI mentor
               </span>
             </div>
           </div>
@@ -201,7 +201,7 @@ export const LandingPage: React.FC = () => {
               return (
                 <div key={m.title} className="editorial-card p-5 transition hover:-translate-y-0.5">
                   <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-petrol/10 text-petrol">
-                    <Icon className="h-5 w-5" />
+                    <Icon className="h-5 w-5" aria-hidden="true" />
                   </div>
                   <h3 className="mt-4 font-serif text-lg font-semibold">{m.title}</h3>
                   <p className="mt-1.5 text-xs leading-relaxed text-charcoal-muted">{m.desc}</p>

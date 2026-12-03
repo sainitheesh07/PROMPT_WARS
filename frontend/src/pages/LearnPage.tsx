@@ -99,7 +99,7 @@ export const LearnPage: React.FC = () => {
       <div className="editorial-card mb-6 flex flex-wrap items-center justify-between gap-4 p-5">
         <div className="flex items-center gap-3">
           <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-marigold-soft text-[#9B6D12]">
-            <Clock className="h-5 w-5" />
+            <Clock className="h-5 w-5" aria-hidden="true" />
           </div>
           <div>
             <div className="text-sm font-semibold">
@@ -171,12 +171,14 @@ export const LearnPage: React.FC = () => {
 
                 <div className="flex items-center gap-1.5">
                   <button
+                    type="button"
                     onClick={() => updateProgress(res, "in_progress", 30)}
                     className="rounded-lg border border-ivory-border bg-white px-2.5 py-1 text-xs font-medium hover:border-petrol"
                   >
                     +30m Log ({res.minutes_logged}m)
                   </button>
                   <button
+                    type="button"
                     onClick={() => updateProgress(res, "completed", 30)}
                     className={`rounded-lg px-2.5 py-1 text-xs font-semibold ${
                       res.status === "completed"
@@ -197,6 +199,7 @@ export const LearnPage: React.FC = () => {
             {quizzes.map((q) => (
               <button
                 key={q.topic}
+                type="button"
                 onClick={() => startQuiz(q)}
                 className={`editorial-card block w-full p-4 text-left transition ${
                   activeQuiz?.topic === q.topic ? "ring-2 ring-petrol" : ""
@@ -219,7 +222,7 @@ export const LearnPage: React.FC = () => {
           <div className="editorial-card p-6 lg:col-span-8">
             {!activeQuiz ? (
               <div className="py-12 text-center">
-                <HelpCircle className="mx-auto h-10 w-10 text-petrol/40" />
+                <HelpCircle className="mx-auto h-10 w-10 text-petrol/40" aria-hidden="true" />
                 <h3 className="mt-3 font-serif text-xl font-semibold">
                   Select a Skill Diagnostic Quiz
                 </h3>
@@ -288,6 +291,7 @@ export const LearnPage: React.FC = () => {
 
                 {!quizResult ? (
                   <button
+                    type="button"
                     onClick={submitQuiz}
                     disabled={answers.some((a) => a < 0)}
                     className="btn-primary mt-6 w-full py-3"
@@ -295,9 +299,9 @@ export const LearnPage: React.FC = () => {
                     Submit & Verify Skill
                   </button>
                 ) : (
-                  <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-petrol/20 bg-petrol p-4 text-ivory">
+                  <div role="status" aria-live="polite" className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-petrol/20 bg-petrol p-4 text-ivory">
                     <div className="flex items-center gap-3">
-                      <Award className="h-6 w-6 text-marigold" />
+                      <Award className="h-6 w-6 text-marigold" aria-hidden="true" />
                       <div>
                         <div className="font-semibold">
                           Score: {quizResult.score}/{quizResult.total} —{" "}
@@ -308,7 +312,7 @@ export const LearnPage: React.FC = () => {
                         </div>
                       </div>
                     </div>
-                    <CheckCircle2 className="h-6 w-6 text-sage" />
+                    <CheckCircle2 className="h-6 w-6 text-sage" aria-hidden="true" />
                   </div>
                 )}
               </div>

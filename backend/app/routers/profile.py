@@ -10,6 +10,7 @@ from app.services.catalog import ROLE_BY_ID
 from app.services.scoring_engine import (
     compute_career_pulse,
     generate_adaptive_roadmap,
+    insert_roadmap_milestones,
     load_student_context,
     match_resume_to_jd,
     score_career_discovery,
@@ -141,18 +142,7 @@ def complete_onboarding(payload: OnboardingPayload, current_user=Depends(get_cur
         existing_ms = db.execute("SELECT COUNT(*) AS cnt FROM roadmap_milestones WHERE user_id = ?", (uid,)).fetchone()["cnt"]
         if existing_ms == 0:
             generated = generate_adaptive_roadmap(chosen_role, skills_rows, payload.target_timeline_weeks, payload.hours_per_week)
-            for m in generated:
-                db.execute(
-                    """INSERT INTO roadmap_milestones (
-                        id, user_id, role_id, phase, week_number, title, description,
-                        milestone_type, prerequisites_json, skills_gained_json, estimated_hours, status
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-                    (
-                        m["id"], uid, m["role_id"], m["phase"], m["week_number"], m["title"], m["description"],
-                        m["milestone_type"], json.dumps(m["prerequisites"]), json.dumps(m["skills_gained"]),
-                        m["estimated_hours"], m["status"],
-                    ),
-                )
+            insert_roadmap_milestones(db, uid, generated)
 
         ctx = load_student_context(db, uid)
         pulse = compute_career_pulse(ctx)

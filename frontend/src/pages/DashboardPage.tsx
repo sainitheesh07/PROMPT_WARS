@@ -30,9 +30,12 @@ export const DashboardPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    apiRequest("/api/dashboard/pulse")
+    const controller = new AbortController();
+    apiRequest("/api/dashboard/pulse", { signal: controller.signal })
       .then(setData)
+      .catch(() => {})
       .finally(() => setLoading(false));
+    return () => controller.abort();
   }, []);
 
   if (loading || !data) {
@@ -54,11 +57,11 @@ export const DashboardPage: React.FC = () => {
       subtitle={`Target Role: ${pulse.target_role.title} · Transparent Closed-Loop Career Operating System`}
       actions={
         <div className="flex items-center gap-2">
-          <button onClick={() => navigate("/analytics")} className="btn-secondary text-xs">
+          <button type="button" onClick={() => navigate("/analytics")} className="btn-secondary text-xs">
             6-Month Simulator
           </button>
-          <button onClick={() => navigate("/agent")} className="btn-primary text-xs">
-            <Bot className="h-4 w-4" /> Ask AI Career Agent
+          <button type="button" onClick={() => navigate("/agent")} className="btn-primary text-xs">
+            <Bot className="h-4 w-4" aria-hidden="true" /> Ask AI Career Agent
           </button>
         </div>
       }
@@ -68,7 +71,7 @@ export const DashboardPage: React.FC = () => {
         <div className="editorial-card p-5">
           <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-charcoal-muted">
             <span>Career Pulse</span>
-            <Activity className="h-4 w-4 text-vermilion" />
+            <Activity className="h-4 w-4 text-vermilion" aria-hidden="true" />
           </div>
           <div className="mt-2 flex items-baseline gap-2">
             <span className="font-mono text-3xl font-bold text-petrol">
@@ -82,7 +85,7 @@ export const DashboardPage: React.FC = () => {
         <div className="editorial-card p-5">
           <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-charcoal-muted">
             <span>Roadmap Progress</span>
-            <Map className="h-4 w-4 text-marigold" />
+            <Map className="h-4 w-4 text-marigold" aria-hidden="true" />
           </div>
           <div className="mt-2 flex items-baseline gap-2">
             <span className="font-mono text-3xl font-bold text-charcoal">
@@ -96,7 +99,7 @@ export const DashboardPage: React.FC = () => {
         <div className="editorial-card p-5">
           <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-charcoal-muted">
             <span>Verified Proof</span>
-            <ShieldCheck className="h-4 w-4 text-sage-dark" />
+            <ShieldCheck className="h-4 w-4 text-sage-dark" aria-hidden="true" />
           </div>
           <div className="mt-2 flex items-baseline gap-2">
             <span className="font-mono text-3xl font-bold text-charcoal">
@@ -112,7 +115,7 @@ export const DashboardPage: React.FC = () => {
         <div className="editorial-card p-5">
           <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wider text-charcoal-muted">
             <span>Learning Momentum</span>
-            <Flame className="h-4 w-4 text-vermilion" />
+            <Flame className="h-4 w-4 text-vermilion" aria-hidden="true" />
           </div>
           <div className="mt-2 flex items-baseline gap-2">
             <span className="font-mono text-3xl font-bold text-charcoal">{stats.streak_days}d</span>
@@ -128,7 +131,7 @@ export const DashboardPage: React.FC = () => {
         <div className="rounded-2xl border border-petrol/20 bg-petrol p-6 text-ivory shadow-editorial lg:col-span-5">
           <div className="flex items-center justify-between">
             <span className="inline-flex items-center gap-1.5 rounded-full bg-vermilion px-3 py-1 text-xs font-semibold text-white">
-              <Target className="h-3.5 w-3.5" /> Next Best Move
+              <Target className="h-3.5 w-3.5" aria-hidden="true" /> Next Best Move
             </span>
             <span className="font-mono text-xs text-marigold">{move.impact_points}</span>
           </div>
@@ -154,10 +157,11 @@ export const DashboardPage: React.FC = () => {
           </div>
 
           <button
+            type="button"
             onClick={() => navigate(move.route)}
             className="btn-primary mt-6 w-full py-3"
           >
-            {move.cta_label} <ArrowRight className="h-4 w-4" />
+            {move.cta_label} <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
 
@@ -217,6 +221,7 @@ export const DashboardPage: React.FC = () => {
               Required Skills vs Current Coverage ({pulse.target_role.title})
             </h2>
             <button
+              type="button"
               onClick={() => navigate("/discover")}
               className="text-xs font-semibold text-vermilion hover:underline"
             >
@@ -229,7 +234,7 @@ export const DashboardPage: React.FC = () => {
                 <div className="w-44 shrink-0">
                   <div className="flex items-center gap-1.5 text-xs font-semibold">
                     <span className="truncate">{g.skill_name}</span>
-                    {g.verified && <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-sage-dark" />}
+                    {g.verified && <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-sage-dark" aria-hidden="true" />}
                   </div>
                   <div className="text-[11px] text-charcoal-muted">Target {g.target}%</div>
                 </div>
@@ -284,11 +289,11 @@ export const DashboardPage: React.FC = () => {
           </div>
 
           <div className="mt-5 grid grid-cols-2 gap-2.5">
-            <button onClick={() => navigate("/projects")} className="btn-secondary text-xs">
-              <FolderGit2 className="h-3.5 w-3.5" /> Add Project
+            <button type="button" onClick={() => navigate("/projects")} className="btn-secondary text-xs">
+              <FolderGit2 className="h-3.5 w-3.5" aria-hidden="true" /> Add Project
             </button>
-            <button onClick={() => navigate("/jobs")} className="btn-secondary text-xs">
-              <Sparkles className="h-3.5 w-3.5" /> Check Internships
+            <button type="button" onClick={() => navigate("/jobs")} className="btn-secondary text-xs">
+              <Sparkles className="h-3.5 w-3.5" aria-hidden="true" /> Check Internships
             </button>
           </div>
         </div>

@@ -62,6 +62,7 @@ export const Layout: React.FC<{
     <div className="flex h-full flex-col bg-petrol text-ivory">
       <div className="flex items-center justify-between border-b border-white/10 px-5 py-5">
         <button
+          type="button"
           onClick={() => navigate("/dashboard")}
           className="flex items-center gap-2.5 text-left"
         >
@@ -132,7 +133,7 @@ export const Layout: React.FC<{
                 }`
               }
             >
-              <Icon className="h-4 w-4 shrink-0" />
+              <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span className="truncate">{item.label}</span>
             </NavLink>
           );
@@ -184,7 +185,9 @@ export const Layout: React.FC<{
       {mobileOpen && (
         <div role="dialog" aria-modal="true" aria-label="Navigation menu" className="fixed inset-0 z-40 flex lg:hidden">
           <div className="w-72">{SidebarContent}</div>
-          <div
+          <button
+            type="button"
+            aria-label="Close navigation menu"
             className="flex-1 bg-charcoal/40"
             onClick={() => setMobileOpen(false)}
           />

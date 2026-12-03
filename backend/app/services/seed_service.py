@@ -84,11 +84,11 @@ def seed_demo_user(db) -> str:
         ("LLM & RAG Engineering", "AI/ML", 50, 0, "onboarding"),
         ("TypeScript & React", "Frontend", 55, 0, "onboarding"),
     ]
-    for name, cat, prof, ver, src in skills_seed:
-        db.execute(
-            "INSERT INTO user_skills (id, user_id, skill_name, category, proficiency, verified, source, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-            (str(uuid.uuid4()), user_id, name, cat, prof, ver, src, now.isoformat() + "Z"),
-        )
+    now_iso = now.isoformat() + "Z"
+    db.executemany(
+        "INSERT INTO user_skills (id, user_id, skill_name, category, proficiency, verified, source, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+        [(str(uuid.uuid4()), user_id, name, cat, prof, ver, src, now_iso) for name, cat, prof, ver, src in skills_seed],
+    )
 
     milestones_seed = [
         (
@@ -134,17 +134,19 @@ def seed_demo_user(db) -> str:
             None,
         ),
     ]
-    for phase, wk, title, desc, mtype, prereq, gained, hrs, status, comp_at in milestones_seed:
-        db.execute(
-            """INSERT INTO roadmap_milestones (
-                id, user_id, role_id, phase, week_number, title, description,
-                milestone_type, prerequisites_json, skills_gained_json, estimated_hours, status, completed_at
-            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+    db.executemany(
+        """INSERT INTO roadmap_milestones (
+            id, user_id, role_id, phase, week_number, title, description,
+            milestone_type, prerequisites_json, skills_gained_json, estimated_hours, status, completed_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+        [
             (
                 str(uuid.uuid4()), user_id, "backend-distributed", phase, wk, title, desc,
                 mtype, json.dumps(prereq), json.dumps(gained), hrs, status, comp_at,
-            ),
-        )
+            )
+            for phase, wk, title, desc, mtype, prereq, gained, hrs, status, comp_at in milestones_seed
+        ],
+    )
 
     # Seed 2 projects: 1 verified completed, 1 active in progress
     db.execute(

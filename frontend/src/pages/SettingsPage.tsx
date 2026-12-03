@@ -128,7 +128,7 @@ export const SettingsPage: React.FC = () => {
             </div>
           </div>
           <button type="submit" className="btn-petrol text-xs">
-            <Save className="h-3.5 w-3.5" /> Save Preferences
+            <Save className="h-3.5 w-3.5" aria-hidden="true" /> Save Preferences
           </button>
         </form>
 
@@ -157,8 +157,8 @@ export const SettingsPage: React.FC = () => {
             <p className="mt-1 text-xs text-charcoal-muted">
               Restore Aarav Sharma's seeded persona to clean starting state before a live stage demo.
             </p>
-            <button onClick={handleResetDemo} className="btn-secondary mt-4 text-xs">
-              <RefreshCw className="h-3.5 w-3.5" /> Reset & Switch to Demo Persona
+            <button type="button" onClick={handleResetDemo} className="btn-secondary mt-4 text-xs">
+              <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" /> Reset & Switch to Demo Persona
             </button>
           </div>
         </div>

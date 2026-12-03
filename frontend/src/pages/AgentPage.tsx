@@ -90,8 +90,8 @@ export const AgentPage: React.FC = () => {
               {aiStatus.label}
             </Badge>
           )}
-          <button onClick={clearHistory} className="btn-secondary px-3 py-1.5 text-xs">
-            <Trash2 className="h-3.5 w-3.5" /> Clear History
+          <button type="button" onClick={clearHistory} className="btn-secondary px-3 py-1.5 text-xs">
+            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" /> Clear History
           </button>
         </div>
       }
@@ -112,7 +112,7 @@ export const AgentPage: React.FC = () => {
         {/* Quick Prompts Sidebar */}
         <div className="editorial-card h-fit p-5 lg:col-span-4">
           <div className="flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-vermilion" />
+            <Sparkles className="h-4 w-4 text-vermilion" aria-hidden="true" />
             <h2 className="font-serif text-lg font-semibold">Diagnostic Prompts</h2>
           </div>
           <p className="mt-1 text-xs text-charcoal-muted">
@@ -122,6 +122,7 @@ export const AgentPage: React.FC = () => {
             {QUICK_PROMPTS.map((q) => (
               <button
                 key={q}
+                type="button"
                 onClick={() => sendMessage(q)}
                 className="block w-full rounded-xl border border-ivory-border bg-white px-3.5 py-2.5 text-left text-xs font-medium text-charcoal transition hover:border-petrol hover:bg-ivory"
               >
@@ -136,7 +137,7 @@ export const AgentPage: React.FC = () => {
           <div role="log" aria-live="polite" aria-label="AI Career Agent conversation" className="flex-1 space-y-4 overflow-y-auto p-6">
             {messages.length === 0 ? (
               <div className="py-16 text-center">
-                <Bot className="mx-auto h-10 w-10 text-petrol/40" />
+                <Bot className="mx-auto h-10 w-10 text-petrol/40" aria-hidden="true" />
                 <h3 className="mt-3 font-serif text-xl font-semibold">
                   Ask your CareerOS Co-Pilot anything
                 </h3>
@@ -163,6 +164,7 @@ export const AgentPage: React.FC = () => {
                         {msg.metadata.suggested_actions.map((act, idx) => (
                           <button
                             key={idx}
+                            type="button"
                             onClick={() => executeAction(act)}
                             className="rounded-lg border border-petrol/25 bg-ivory px-2.5 py-1 text-xs font-semibold text-petrol transition hover:bg-petrol hover:text-ivory"
                           >

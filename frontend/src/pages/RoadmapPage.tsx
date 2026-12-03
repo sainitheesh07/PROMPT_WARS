@@ -87,11 +87,11 @@ export const RoadmapPage: React.FC = () => {
       subtitle={`${roleTitle} · ${timelineWeeks}-week adaptive plan (${hoursPerWeek} hrs/week)`}
       actions={
         <div className="flex items-center gap-2">
-          <button onClick={() => setShowAdd((s) => !s)} className="btn-secondary text-xs">
-            <Plus className="h-3.5 w-3.5" /> Add Milestone
+          <button type="button" onClick={() => setShowAdd((s) => !s)} className="btn-secondary text-xs">
+            <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Add Milestone
           </button>
-          <button onClick={regenerate} disabled={regenerating} className="btn-primary text-xs">
-            <RefreshCw className={`h-3.5 w-3.5 ${regenerating ? "animate-spin" : ""}`} />
+          <button type="button" onClick={regenerate} disabled={regenerating} className="btn-primary text-xs">
+            <RefreshCw className={`h-3.5 w-3.5 ${regenerating ? "animate-spin" : ""}`} aria-hidden="true" />
             Adapt to Latest Progress
           </button>
         </div>
@@ -241,7 +241,7 @@ export const RoadmapPage: React.FC = () => {
                           </span>
                           <Badge variant="neutral">{m.milestone_type}</Badge>
                           <span className="inline-flex items-center gap-1 text-xs text-charcoal-muted">
-                            <Clock className="h-3 w-3" /> {m.estimated_hours}h
+                            <Clock className="h-3 w-3" aria-hidden="true" /> {m.estimated_hours}h
                           </span>
                         </div>
                         <h3 className="mt-1 text-sm font-semibold text-charcoal">{m.title}</h3>
@@ -264,6 +264,7 @@ export const RoadmapPage: React.FC = () => {
                     </div>
 
                     <button
+                      type="button"
                       onClick={() => cycleStatus(m)}
                       className={`shrink-0 rounded-lg border px-3 py-1.5 text-xs font-semibold capitalize transition ${
                         m.status === "completed"

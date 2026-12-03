@@ -30,20 +30,24 @@ export const DiscoverPage: React.FC = () => {
   const [banner, setBanner] = useState("");
 
   useEffect(() => {
-    apiRequest("/api/discovery/roles").then((res) => {
-      setRoles(res.roles);
-      setTargetRoleId(res.target_role_id);
-      if (res.roles.length >= 2) {
-        setCompareIds([res.roles[0].role_id, res.roles[1].role_id]);
-      }
-      if (res.last_answers) {
-        if (res.last_answers.interests?.length) setInterests(res.last_answers.interests);
-        if (res.last_answers.preferred_work_style) setWorkStyle(res.last_answers.preferred_work_style);
-        if (res.last_answers.math_comfort) setMathComfort(res.last_answers.math_comfort);
-        if (res.last_answers.coding_comfort) setCodingComfort(res.last_answers.coding_comfort);
-        if (res.last_answers.design_comfort) setDesignComfort(res.last_answers.design_comfort);
-      }
-    });
+    const controller = new AbortController();
+    apiRequest("/api/discovery/roles", { signal: controller.signal })
+      .then((res) => {
+        setRoles(res.roles);
+        setTargetRoleId(res.target_role_id);
+        if (res.roles.length >= 2) {
+          setCompareIds([res.roles[0].role_id, res.roles[1].role_id]);
+        }
+        if (res.last_answers) {
+          if (res.last_answers.interests?.length) setInterests(res.last_answers.interests);
+          if (res.last_answers.preferred_work_style) setWorkStyle(res.last_answers.preferred_work_style);
+          if (res.last_answers.math_comfort) setMathComfort(res.last_answers.math_comfort);
+          if (res.last_answers.coding_comfort) setCodingComfort(res.last_answers.coding_comfort);
+          if (res.last_answers.design_comfort) setDesignComfort(res.last_answers.design_comfort);
+        }
+      })
+      .catch(() => {});
+    return () => controller.abort();
   }, []);
 
   const runAssessment = async (e: React.FormEvent) => {
@@ -95,8 +99,8 @@ export const DiscoverPage: React.FC = () => {
       title="Career Discovery Engine"
       subtitle="Map vague interests and existing skills into realistic B.Tech engineering careers with explainable fit."
       actions={
-        <button onClick={() => navigate("/roadmap")} className="btn-petrol">
-          View Active Roadmap <ArrowRight className="h-4 w-4" />
+        <button type="button" onClick={() => navigate("/roadmap")} className="btn-petrol">
+          View Active Roadmap <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </button>
       }
     >
@@ -113,13 +117,13 @@ export const DiscoverPage: React.FC = () => {
       <form onSubmit={runAssessment} className="editorial-card p-6">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Sliders className="h-4 w-4 text-vermilion" />
+            <Sliders className="h-4 w-4 text-vermilion" aria-hidden="true" />
             <h2 className="font-serif text-lg font-semibold">
               Career Personality & Interest Diagnostic
             </h2>
           </div>
           <button type="submit" disabled={running} className="btn-primary">
-            <Sparkles className="h-4 w-4" />
+            <Sparkles className="h-4 w-4" aria-hidden="true" />
             {running ? "Evaluating..." : "Recalculate Role Fit"}
           </button>
         </div>
@@ -269,7 +273,7 @@ export const DiscoverPage: React.FC = () => {
                   onClick={() => toggleCompare(r.role_id)}
                   className="btn-secondary text-xs"
                 >
-                  <Compass className="h-3.5 w-3.5" />
+                  <Compass className="h-3.5 w-3.5" aria-hidden="true" />
                   {isCompared ? "In Comparison" : "Compare Role"}
                 </button>
                 <button
@@ -280,7 +284,7 @@ export const DiscoverPage: React.FC = () => {
                 >
                   {isTarget ? (
                     <>
-                      <CheckCircle2 className="h-3.5 w-3.5" /> Active Career Goal
+                      <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" /> Active Career Goal
                     </>
                   ) : selecting === r.role_id ? (
                     "Adapting Roadmap..."

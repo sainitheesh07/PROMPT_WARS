@@ -295,6 +295,9 @@ def test_security_headers_auth_guard_and_cors_config():
     assert len(cors_mw) == 1
     assert "*" not in cors_mw[0].options.get("allow_origins", [])
 
+    gzip_mw = [m for m in app.user_middleware if "GZipMiddleware" in str(m.cls)]
+    assert len(gzip_mw) == 1
+
 
 def test_auth_validation_and_jwt_hardening():
     with pytest.raises(ValidationError):

@@ -136,8 +136,8 @@ export const ProjectsPage: React.FC = () => {
       title="Build & Showcase — Project Intelligence"
       subtitle="Turn theoretical skills into rubric-evaluated Proof-of-Work and verifiable skill badges."
       actions={
-        <button onClick={() => setShowCreate((s) => !s)} className="btn-primary text-xs">
-          <Plus className="h-4 w-4" /> Add Custom Project
+        <button type="button" onClick={() => setShowCreate((s) => !s)} className="btn-primary text-xs">
+          <Plus className="h-4 w-4" aria-hidden="true" /> Add Custom Project
         </button>
       }
     >
@@ -232,6 +232,7 @@ export const ProjectsPage: React.FC = () => {
                 <p className="mt-1 text-xs text-charcoal-muted">{bp.description}</p>
               </div>
               <button
+                type="button"
                 disabled={bp.already_started}
                 onClick={() => launchBlueprint(bp)}
                 className="btn-secondary mt-4 w-full text-xs"
@@ -257,7 +258,7 @@ export const ProjectsPage: React.FC = () => {
                   <Badge variant="neutral">{p.difficulty}</Badge>
                   {p.ai_score !== null && p.ai_score !== undefined && (
                     <Badge variant="petrol">
-                      <Award className="h-3 w-3" /> Rubric Score: {p.ai_score}/100
+                      <Award className="h-3 w-3" aria-hidden="true" /> Rubric Score: {p.ai_score}/100
                     </Badge>
                   )}
                 </div>
@@ -277,11 +278,12 @@ export const ProjectsPage: React.FC = () => {
               </div>
 
               <button
+                type="button"
                 onClick={() => evaluateProject(p.id)}
                 disabled={evaluatingId === p.id}
                 className="btn-primary shrink-0"
               >
-                <Sparkles className="h-4 w-4" />
+                <Sparkles className="h-4 w-4" aria-hidden="true" />
                 {evaluatingId === p.id
                   ? "Evaluating Rubric..."
                   : p.ai_score
@@ -422,7 +424,7 @@ export const ProjectsPage: React.FC = () => {
                   </div>
                 ) : (
                   <div className="flex h-full flex-col items-center justify-center rounded-xl border border-dashed border-ivory-border bg-white/60 p-6 text-center">
-                    <Sparkles className="h-6 w-6 text-marigold" />
+                    <Sparkles className="h-6 w-6 text-marigold" aria-hidden="true" />
                     <p className="mt-2 text-xs font-medium text-charcoal">
                       Not evaluated yet
                     </p>

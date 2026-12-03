@@ -6,6 +6,8 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from app.services.catalog import CAREER_ROLES, LEARNING_RESOURCES, OPPORTUNITIES_CATALOG, ROLE_BY_ID
 
+JOB_OPPORTUNITIES = tuple(o for o in OPPORTUNITIES_CATALOG if o.get("is_job"))
+
 
 def utc_now() -> str:
     return datetime.utcnow().isoformat() + "Z"
@@ -176,9 +178,8 @@ def compute_career_pulse(ctx: Dict[str, Any]) -> Dict[str, Any]:
     identity_score = min(100.0, identity_pts)
 
     # 5. Job Eligibility Progress (15%)
-    job_opps = [o for o in OPPORTUNITIES_CATALOG if o.get("is_job")]
     best_job_match = 0.0
-    for opp in job_opps:
+    for opp in JOB_OPPORTUNITIES:
         m = score_opportunity_match(ctx, opp)
         if m["match_score"] > best_job_match:
             best_job_match = m["match_score"]
@@ -491,6 +492,36 @@ def generate_adaptive_roadmap(
     return milestones
 
 
+def insert_roadmap_milestones(db, user_id: str, milestones: List[Dict[str, Any]]) -> None:
+    """Batch-insert generated roadmap milestones for a user."""
+    if not milestones:
+        return
+    rows = [
+        (
+            m["id"],
+            user_id,
+            m["role_id"],
+            m["phase"],
+            m["week_number"],
+            m["title"],
+            m["description"],
+            m["milestone_type"],
+            json.dumps(m.get("prerequisites", [])),
+            json.dumps(m.get("skills_gained", [])),
+            m["estimated_hours"],
+            m["status"],
+        )
+        for m in milestones
+    ]
+    db.executemany(
+        """INSERT INTO roadmap_milestones (
+            id, user_id, role_id, phase, week_number, title, description,
+            milestone_type, prerequisites_json, skills_gained_json, estimated_hours, status
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+        rows,
+    )
+
+
 def evaluate_project_rubric(project: Dict[str, Any], target_role_id: str) -> Dict[str, Any]:
     role = ROLE_BY_ID.get(target_role_id, CAREER_ROLES[0])
     role_skills = set(r["name"].lower() for r in role["required_skills"])
@@ -562,7 +593,14 @@ def score_opportunity_match(ctx: Dict[str, Any], opp: Dict[str, Any]) -> Dict[st
     profile = ctx["profile"]
     skills = ctx["skills"]
     projects = ctx["projects"]
-    skill_map = {s["skill_name"].lower(): s for s in skills}
+    skill_map = ctx.get("_skill_map")
+    if skill_map is None:
+        skill_map = {s["skill_name"].lower(): s for s in skills}
+        ctx["_skill_map"] = skill_map
+    project_bonus = ctx.get("_project_bonus")
+    if project_bonus is None:
+        project_bonus = min(10.0, sum(5.0 for p in projects if p.get("ai_score") and p["ai_score"] >= 70))
+        ctx["_project_bonus"] = project_bonus
 
     req_skills = opp.get("required_skills", [])
     matched = []
@@ -587,7 +625,6 @@ def score_opportunity_match(ctx: Dict[str, Any], opp: Dict[str, Any]) -> Dict[st
 
     skill_ratio = (skill_points / float(len(req_skills))) if req_skills else 0.8
     role_bonus = 10.0 if profile.get("target_role_id") in opp.get("target_roles", []) else 0.0
-    project_bonus = min(10.0, sum(5.0 for p in projects if p.get("ai_score") and p["ai_score"] >= 70))
 
     sem = int(profile.get("semester") or 1)
     cgpa = float(profile.get("cgpa") or 0.0)

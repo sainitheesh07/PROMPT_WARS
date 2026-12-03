@@ -38,7 +38,7 @@ export const CareerSimulator: React.FC = () => {
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-ivory-border pb-4">
         <div>
           <div className="flex items-center gap-2">
-            <Sliders className="h-4 w-4 text-vermilion" />
+            <Sliders className="h-4 w-4 text-vermilion" aria-hidden="true" />
             <h2 className="font-serif text-xl font-semibold">
               6-Month "What-If" Career Simulator
             </h2>
@@ -54,7 +54,7 @@ export const CareerSimulator: React.FC = () => {
             </Badge>
             {sim.crosses_80_week !== null && (
               <Badge variant="sage">
-                <Sparkles className="h-3 w-3" /> Crosses 80+ in Week {sim.crosses_80_week}
+                <Sparkles className="h-3 w-3" aria-hidden="true" /> Crosses 80+ in Week {sim.crosses_80_week}
               </Badge>
             )}
           </div>

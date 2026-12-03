@@ -12,9 +12,13 @@ export const PublicPortfolioPage: React.FC = () => {
 
   useEffect(() => {
     if (!username) return;
-    apiRequest(`/api/portfolio/${username}`)
+    const controller = new AbortController();
+    apiRequest(`/api/portfolio/${username}`, { signal: controller.signal })
       .then(setData)
-      .catch((e) => setError(e.message));
+      .catch((e) => {
+        if (e.name !== "AbortError") setError(e.message);
+      });
+    return () => controller.abort();
   }, [username]);
 
   if (error) {
@@ -84,7 +88,7 @@ export const PublicPortfolioPage: React.FC = () => {
           <div className="mt-3 flex flex-wrap gap-2">
             {data.verified_badges.map((b: string) => (
               <Badge key={b} variant="petrol">
-                <Award className="h-3 w-3" /> Verified: {b}
+                <Award className="h-3 w-3" aria-hidden="true" /> Verified: {b}
               </Badge>
             ))}
             {data.skills.map((s: any) => (

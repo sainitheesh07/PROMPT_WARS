@@ -9,6 +9,7 @@ from app.services.catalog import ROLE_BY_ID
 from app.services.scoring_engine import (
     compute_career_pulse,
     generate_adaptive_roadmap,
+    insert_roadmap_milestones,
     load_student_context,
     utc_now,
 )
@@ -48,20 +49,8 @@ def regenerate_roadmap(current_user=Depends(get_current_user)):
             int(ctx["profile"].get("target_timeline_weeks") or 12),
             int(ctx["profile"].get("hours_per_week") or 12),
         )
-        for m in fresh:
-            if m["title"] in completed_titles:
-                continue
-            db.execute(
-                """INSERT INTO roadmap_milestones (
-                    id, user_id, role_id, phase, week_number, title, description,
-                    milestone_type, prerequisites_json, skills_gained_json, estimated_hours, status
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-                (
-                    m["id"], uid, m["role_id"], m["phase"], m["week_number"], m["title"], m["description"],
-                    m["milestone_type"], json.dumps(m["prerequisites"]), json.dumps(m["skills_gained"]),
-                    m["estimated_hours"], m["status"],
-                ),
-            )
+        remaining = [m for m in fresh if m["title"] not in completed_titles]
+        insert_roadmap_milestones(db, uid, remaining)
         ctx = load_student_context(db, uid)
         return {"milestones": ctx["milestones"], "career_pulse": compute_career_pulse(ctx)}
 

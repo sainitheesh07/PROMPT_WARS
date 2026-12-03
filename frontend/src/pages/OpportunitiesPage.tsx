@@ -181,15 +181,17 @@ export const OpportunitiesPage: React.FC = () => {
                   </a>
                 )}
                 <button
+                  type="button"
                   onClick={() => generatePitch(opp.id)}
                   className="btn-secondary px-3 py-1.5 text-xs"
                 >
-                  <Sparkles className="h-3.5 w-3.5 text-vermilion" /> Draft Pitch
+                  <Sparkles className="h-3.5 w-3.5 text-vermilion" aria-hidden="true" /> Draft Pitch
                 </button>
               </div>
 
               <div className="flex items-center gap-1.5">
                 <button
+                  type="button"
                   onClick={() => setBookmark(opp.id, "saved")}
                   className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold ${
                     opp.bookmark_status === "saved"
@@ -197,10 +199,11 @@ export const OpportunitiesPage: React.FC = () => {
                       : "border-ivory-border bg-white text-charcoal-muted"
                   }`}
                 >
-                  <Bookmark className="inline h-3.5 w-3.5" />{" "}
+                  <Bookmark className="inline h-3.5 w-3.5" aria-hidden="true" />{" "}
                   {opp.bookmark_status === "saved" ? "Saved" : "Save"}
                 </button>
                 <button
+                  type="button"
                   onClick={() => setBookmark(opp.id, "applied")}
                   className={`rounded-lg px-2.5 py-1.5 text-xs font-semibold ${
                     opp.bookmark_status === "applied"
@@ -208,7 +211,7 @@ export const OpportunitiesPage: React.FC = () => {
                       : "bg-vermilion text-white"
                   }`}
                 >
-                  <Send className="inline h-3 w-3" />{" "}
+                  <Send className="inline h-3 w-3" aria-hidden="true" />{" "}
                   {opp.bookmark_status === "applied" ? "Applied ✓" : "Mark Applied"}
                 </button>
               </div>

@@ -120,9 +120,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     >
       {children}
       {pulseToast && (
-        <div className="no-print fixed bottom-5 right-5 z-50 flex items-center gap-3 rounded-xl border border-marigold/50 bg-petrol px-4 py-3 text-ivory shadow-2xl">
+        <div
+          role="status"
+          aria-live="polite"
+          className="no-print fixed bottom-5 right-5 z-50 flex items-center gap-3 rounded-xl border border-marigold/50 bg-petrol px-4 py-3 text-ivory shadow-2xl"
+        >
           <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-marigold text-charcoal">
-            <TrendingUp className="h-4 w-4" />
+            <TrendingUp className="h-4 w-4" aria-hidden="true" />
           </div>
           <div>
             <div className="text-[11px] font-semibold uppercase tracking-wider text-marigold">

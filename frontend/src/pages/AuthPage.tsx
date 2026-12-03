@@ -54,7 +54,7 @@ export const AuthPage: React.FC = () => {
       <div className="grid w-full max-w-4xl overflow-hidden rounded-2xl border border-ivory-border bg-ivory-paper shadow-editorial md:grid-cols-12">
         <div className="flex flex-col justify-between bg-petrol p-8 text-ivory md:col-span-5">
           <div>
-            <button onClick={() => navigate("/")} className="flex items-center gap-2.5">
+            <button type="button" onClick={() => navigate("/")} className="flex items-center gap-2.5">
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-vermilion font-serif font-bold text-white">
                 C
               </div>
@@ -71,7 +71,7 @@ export const AuthPage: React.FC = () => {
 
           <div className="mt-8 rounded-xl border border-white/15 bg-petrol-dark/70 p-4">
             <div className="flex items-center gap-2 text-xs font-semibold text-marigold">
-              <Sparkles className="h-4 w-4" /> Hackathon Judge Shortcut
+              <Sparkles className="h-4 w-4" aria-hidden="true" /> Hackathon Judge Shortcut
             </div>
             <p className="mt-1 text-xs text-ivory/75">
               Explore pre-populated skills, verified projects, benchmarks, and AI Career Agent history in 1 click.
@@ -176,7 +176,7 @@ export const AuthPage: React.FC = () => {
                 : mode === "register"
                 ? "Create Account & Start Onboarding"
                 : "Sign In to CareerOS"}
-              <ArrowRight className="h-4 w-4" />
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </button>
           </form>
         </div>
