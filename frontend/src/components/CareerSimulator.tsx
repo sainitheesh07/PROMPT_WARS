@@ -64,11 +64,12 @@ export const CareerSimulator: React.FC = () => {
       <div className="mt-5 grid gap-6 lg:grid-cols-12">
         <div className="space-y-4 lg:col-span-4">
           <div className="rounded-xl border border-ivory-border bg-white p-4">
-            <div className="flex justify-between text-xs font-semibold">
+            <label htmlFor="sim-hours" className="flex justify-between text-xs font-semibold">
               <span>Weekly Study & Build Hours</span>
               <span className="font-mono text-petrol">{hoursPerWeek} hrs/wk</span>
-            </div>
+            </label>
             <input
+              id="sim-hours"
               type="range"
               min={4}
               max={35}
@@ -79,11 +80,12 @@ export const CareerSimulator: React.FC = () => {
           </div>
 
           <div className="rounded-xl border border-ivory-border bg-white p-4">
-            <div className="flex justify-between text-xs font-semibold">
+            <label htmlFor="sim-projects" className="flex justify-between text-xs font-semibold">
               <span>Verified Projects Shipped (6 mo)</span>
               <span className="font-mono text-petrol">{extraProjects} builds</span>
-            </div>
+            </label>
             <input
+              id="sim-projects"
               type="range"
               min={0}
               max={5}
@@ -94,11 +96,12 @@ export const CareerSimulator: React.FC = () => {
           </div>
 
           <div className="rounded-xl border border-ivory-border bg-white p-4">
-            <div className="flex justify-between text-xs font-semibold">
+            <label htmlFor="sim-quizzes" className="flex justify-between text-xs font-semibold">
               <span>Skill Quizzes Passed (6 mo)</span>
               <span className="font-mono text-petrol">{extraQuizzes} quizzes</span>
-            </div>
+            </label>
             <input
+              id="sim-quizzes"
               type="range"
               min={0}
               max={6}
@@ -111,7 +114,7 @@ export const CareerSimulator: React.FC = () => {
 
         <div className="lg:col-span-8">
           {sim && (
-            <div className="h-64">
+            <div role="img" aria-label="6-month Career Pulse simulation line chart" className="h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={sim.timeline}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#E3DBD0" />

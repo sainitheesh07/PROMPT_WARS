@@ -18,7 +18,7 @@ if BACKEND_DIR not in sys.path:
 TEST_DB = os.path.join(BACKEND_DIR, "test_careeros.db")
 os.environ["SQLITE_PATH"] = TEST_DB
 
-from app.database import init_db
+from app.database import get_db, init_db
 from app.main import add_security_headers, app, health_check, on_startup
 from app.models.schemas import (
     AgentChatInput,
@@ -41,6 +41,7 @@ from app.models.schemas import (
     UserRegister,
 )
 from app.routers import agent, auth, discovery, learning, opportunities, profile, projects, roadmap
+from app.services.ai_provider import AIProviderService
 from app.services.auth_service import create_access_token, decode_access_token, get_current_user
 from app.services.github_verifier import parse_github_url
 
@@ -359,3 +360,44 @@ def test_cross_user_isolation():
     with pytest.raises(HTTPException) as exc_eval:
         projects.evaluate_project(proj_id, current_user=user_b)
     assert exc_eval.value.status_code == 404
+
+
+def test_schema_indexes_partial_updates_and_ai_fallback():
+    with get_db() as db:
+        indexes = {
+            row["name"]
+            for row in db.execute("SELECT name FROM sqlite_master WHERE type = 'index'").fetchall()
+        }
+    assert "idx_user_skills_user_prof" in indexes
+    assert "idx_projects_user_updated" in indexes
+    assert "idx_roadmap_user_week" in indexes
+
+    with pytest.raises(ValidationError):
+        ProjectCreate(title="Invalid Diff", description="Desc", difficulty="Impossible")
+
+    with pytest.raises(ValidationError):
+        AgentChatInput(message="x" * 2500)
+
+    # Partial profile & project updates should preserve untouched fields
+    reg = auth.register(
+        UserRegister(email="upd_%s@careeros.test" % uuid.uuid4().hex[:6], password="password123", full_name="Updater")
+    )
+    user = _auth_user(reg["access_token"])
+    profile.update_profile(ProfileUpdate(college="NIT Trichy", headline="Systems Builder"), current_user=user)
+    prof_res = profile.update_profile(ProfileUpdate(bio="Focused on distributed caching."), current_user=user)
+    assert prof_res["profile"]["college"] == "NIT Trichy"
+    assert prof_res["profile"]["headline"] == "Systems Builder"
+    assert prof_res["profile"]["bio"] == "Focused on distributed caching."
+
+    created = projects.create_project(
+        ProjectCreate(title="Cache Engine", description="LRU cache in Python.", difficulty="Intermediate"),
+        current_user=user,
+    )
+    pid = created["project"]["id"]
+    upd_proj = projects.update_project(pid, ProjectUpdate(status="completed"), current_user=user)
+    assert upd_proj["project"]["title"] == "Cache Engine"
+    assert upd_proj["project"]["status"] == "completed"
+
+    fb = AIProviderService._fallback_response("test offline")
+    assert fb["ok"] is False
+    assert fb["status"]["mode"] == "deterministic_fallback"

@@ -1,8 +1,8 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Bookmark, ExternalLink, Filter, Send, Sparkles } from "lucide-react";
 import { Layout } from "../components/ui/Layout";
 import { Badge } from "../components/ui/Badge";
-import { apiRequest } from "../lib/api";
+import { apiRequest, safeHttpUrl } from "../lib/api";
 import { useAuth } from "../context/AuthContext";
 import { OpportunityItem } from "../types/careeros";
 
@@ -51,11 +51,15 @@ export const OpportunitiesPage: React.FC = () => {
     setPitchById((prev) => ({ ...prev, [oppId]: res.pitch }));
   };
 
-  const visible = items.filter(
-    (o) =>
-      o.title.toLowerCase().includes(search.toLowerCase()) ||
-      o.organization.toLowerCase().includes(search.toLowerCase()) ||
-      o.required_skills.some((s) => s.toLowerCase().includes(search.toLowerCase()))
+  const visible = useMemo(
+    () =>
+      items.filter(
+        (o) =>
+          o.title.toLowerCase().includes(search.toLowerCase()) ||
+          o.organization.toLowerCase().includes(search.toLowerCase()) ||
+          o.required_skills.some((s) => s.toLowerCase().includes(search.toLowerCase()))
+      ),
+    [items, search]
   );
 
   return (
@@ -66,10 +70,12 @@ export const OpportunitiesPage: React.FC = () => {
       {/* Filters */}
       <div className="editorial-card mb-6 space-y-4 p-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap gap-1.5">
+          <div role="group" aria-label="Filter opportunities by category" className="flex flex-wrap gap-1.5">
             {CATEGORIES.map((cat) => (
               <button
                 key={cat}
+                type="button"
+                aria-pressed={category === cat}
                 onClick={() => setCategory(cat)}
                 className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
                   category === cat
@@ -94,8 +100,9 @@ export const OpportunitiesPage: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-2 rounded-lg border border-ivory-border bg-white px-3 py-2">
-          <Filter className="h-4 w-4 text-charcoal-muted" />
+          <Filter className="h-4 w-4 text-charcoal-muted" aria-hidden="true" />
           <input
+            aria-label="Filter opportunities by skill, organization, or title"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Filter by skill (e.g. Python, SQL), organization, or title..."
@@ -163,14 +170,14 @@ export const OpportunitiesPage: React.FC = () => {
 
             <div className="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-ivory-border pt-4">
               <div className="flex items-center gap-2">
-                {opp.url.startsWith("http") && (
+                {safeHttpUrl(opp.url) && (
                   <a
-                    href={opp.url}
+                    href={safeHttpUrl(opp.url)!}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="btn-secondary px-3 py-1.5 text-xs"
                   >
-                    Official Site <ExternalLink className="h-3 w-3" />
+                    Official Site <ExternalLink className="h-3 w-3" aria-hidden="true" />
                   </a>
                 )}
                 <button

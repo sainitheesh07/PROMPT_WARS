@@ -5,9 +5,9 @@ type Variant = "neutral" | "petrol" | "vermilion" | "marigold" | "sage";
 const styles: Record<Variant, string> = {
   neutral: "bg-ivory text-charcoal border-ivory-border",
   petrol: "bg-petrol text-ivory border-petrol",
-  vermilion: "bg-vermilion-soft text-vermilion border-vermilion/25",
-  marigold: "bg-marigold-soft text-[#9B6D12] border-marigold/40",
-  sage: "bg-sage-soft text-sage-dark border-sage/40",
+  vermilion: "bg-vermilion-soft text-[#B83214] border-vermilion/25",
+  marigold: "bg-marigold-soft text-[#7C560D] border-marigold/40",
+  sage: "bg-sage-soft text-[#3E5236] border-sage/40",
 };
 
 export const Badge: React.FC<{

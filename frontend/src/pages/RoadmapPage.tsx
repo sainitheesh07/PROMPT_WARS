@@ -113,7 +113,14 @@ export const RoadmapPage: React.FC = () => {
             </p>
           </div>
           <div className="w-full max-w-xs">
-            <div className="h-3 w-full overflow-hidden rounded-full bg-ivory">
+            <div
+              role="progressbar"
+              aria-label="Roadmap completion percentage"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={Math.round(completionPct)}
+              className="h-3 w-full overflow-hidden rounded-full bg-ivory"
+            >
               <div
                 className="h-full rounded-full bg-marigold transition-all duration-500"
                 style={{ width: `${completionPct}%` }}
@@ -129,6 +136,7 @@ export const RoadmapPage: React.FC = () => {
           <div className="grid gap-4 sm:grid-cols-3">
             <input
               required
+              aria-label="Milestone title"
               value={newTitle}
               onChange={(e) => setNewTitle(e.target.value)}
               placeholder="Milestone title"
@@ -136,6 +144,7 @@ export const RoadmapPage: React.FC = () => {
             />
             <input
               type="number"
+              aria-label="Target week number"
               min={1}
               max={52}
               value={newWeek}
@@ -145,6 +154,7 @@ export const RoadmapPage: React.FC = () => {
           </div>
           <div className="grid gap-4 sm:grid-cols-2">
             <select
+              aria-label="Milestone phase"
               value={newPhase}
               onChange={(e) => setNewPhase(e.target.value)}
               className="rounded-lg border border-ivory-border bg-white px-3 py-2 text-sm"
@@ -154,6 +164,7 @@ export const RoadmapPage: React.FC = () => {
               ))}
             </select>
             <input
+              aria-label="Primary skill gained"
               value={newSkill}
               onChange={(e) => setNewSkill(e.target.value)}
               placeholder="Primary skill gained"
@@ -162,6 +173,7 @@ export const RoadmapPage: React.FC = () => {
           </div>
           <textarea
             required
+            aria-label="Milestone deliverable description"
             rows={2}
             value={newDesc}
             onChange={(e) => setNewDesc(e.target.value)}
@@ -207,16 +219,18 @@ export const RoadmapPage: React.FC = () => {
                   >
                     <div className="flex items-start gap-3.5">
                       <button
+                        type="button"
+                        aria-label={`Toggle milestone ${m.title} status (currently ${m.status.replace("_", " ")})`}
                         onClick={() => cycleStatus(m)}
                         title="Toggle milestone status"
                         className="mt-0.5 shrink-0 text-petrol transition hover:scale-110"
                       >
                         {m.status === "completed" ? (
-                          <CheckCircle2 className="h-5 w-5 text-sage-dark" />
+                          <CheckCircle2 className="h-5 w-5 text-sage-dark" aria-hidden="true" />
                         ) : m.status === "in_progress" ? (
-                          <Sparkles className="h-5 w-5 text-marigold" />
+                          <Sparkles className="h-5 w-5 text-marigold" aria-hidden="true" />
                         ) : (
-                          <Circle className="h-5 w-5 text-charcoal-muted" />
+                          <Circle className="h-5 w-5 text-charcoal-muted" aria-hidden="true" />
                         )}
                       </button>
 

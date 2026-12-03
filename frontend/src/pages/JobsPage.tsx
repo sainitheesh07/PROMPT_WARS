@@ -131,8 +131,11 @@ export const JobsPage: React.FC = () => {
       title="Job Readiness & Adaptive Interview Arena"
       subtitle="Transparent eligibility analysis, tailored pitches, and 2-turn project-grounded mock technical interviews."
       actions={
-        <div className="flex rounded-lg border border-ivory-border bg-ivory-paper p-1">
+        <div role="tablist" aria-label="Job Readiness views" className="flex rounded-lg border border-ivory-border bg-ivory-paper p-1">
           <button
+            type="button"
+            role="tab"
+            aria-selected={tab === "matches"}
             onClick={() => setTab("matches")}
             className={`rounded-md px-3 py-1.5 text-xs font-semibold ${
               tab === "matches" ? "bg-petrol text-ivory" : "text-charcoal-muted"
@@ -141,6 +144,9 @@ export const JobsPage: React.FC = () => {
             Role Matches & Tracker
           </button>
           <button
+            type="button"
+            role="tab"
+            aria-selected={tab === "interview"}
             onClick={() => setTab("interview")}
             className={`rounded-md px-3 py-1.5 text-xs font-semibold ${
               tab === "interview" ? "bg-petrol text-ivory" : "text-charcoal-muted"
@@ -217,8 +223,9 @@ export const JobsPage: React.FC = () => {
                 </div>
 
                 <div className="flex items-center gap-2">
-                  <span className="text-xs font-medium text-charcoal-muted">Application Status:</span>
+                  <label htmlFor={`job-status-${job.id}`} className="text-xs font-medium text-charcoal-muted">Application Status:</label>
                   <select
+                    id={`job-status-${job.id}`}
                     value={job.bookmark_status || ""}
                     onChange={(e) => {
                       if (e.target.value) updateTracker(job.id, e.target.value);
@@ -323,11 +330,12 @@ export const JobsPage: React.FC = () => {
                       </span>
                       <button
                         type="button"
+                        aria-label="Restart interview round"
                         onClick={() => selectQuestion(selectedQ)}
                         className="text-charcoal-muted hover:text-petrol"
                         title="Restart interview round"
                       >
-                        <RotateCcw className="h-3.5 w-3.5" />
+                        <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
                       </button>
                     </div>
                   </div>
@@ -346,7 +354,9 @@ export const JobsPage: React.FC = () => {
 
                   {stage === "turn1" ? (
                     <form onSubmit={submitTurn1} className="space-y-3">
+                      <label htmlFor="interview-turn1" className="sr-only">Turn 1 Interview Answer</label>
                       <textarea
+                        id="interview-turn1"
                         required
                         rows={5}
                         value={turn1Answer}
@@ -355,7 +365,7 @@ export const JobsPage: React.FC = () => {
                         className="w-full rounded-xl border border-ivory-border bg-white p-4 text-sm focus:border-petrol focus:outline-none"
                       />
                       <button type="submit" disabled={busy} className="btn-primary w-full py-3">
-                        <MessageSquare className="h-4 w-4" />
+                        <MessageSquare className="h-4 w-4" aria-hidden="true" />
                         {busy ? "Analyzing Turn 1 & Generating Probe..." : "Submit Turn 1 → Staff Follow-up Probe"}
                       </button>
                     </form>
@@ -377,7 +387,9 @@ export const JobsPage: React.FC = () => {
 
                       {stage === "turn2" ? (
                         <form onSubmit={submitTurn2} className="space-y-3">
+                          <label htmlFor="interview-turn2" className="sr-only">Turn 2 Interview Defense</label>
                           <textarea
+                            id="interview-turn2"
                             required
                             rows={4}
                             value={turn2Answer}
@@ -386,7 +398,7 @@ export const JobsPage: React.FC = () => {
                             className="w-full rounded-xl border border-ivory-border bg-white p-4 text-sm focus:border-petrol focus:outline-none"
                           />
                           <button type="submit" disabled={busy} className="btn-petrol w-full py-3">
-                            <Award className="h-4 w-4" />
+                            <Award className="h-4 w-4" aria-hidden="true" />
                             {busy ? "Scoring Committee Verdict..." : "Complete Interview & Issue Verdict"}
                           </button>
                         </form>

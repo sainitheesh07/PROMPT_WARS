@@ -86,35 +86,29 @@ def update_project(project_id: str, payload: ProjectUpdate, current_user=Depends
         if not proj:
             raise HTTPException(status_code=404, detail="Project not found.")
 
-        fields = []
-        values = []
-        for col, val in [
-            ("title", payload.title),
-            ("tagline", payload.tagline),
-            ("description", payload.description),
-            ("difficulty", payload.difficulty),
-            ("github_url", payload.github_url),
-            ("live_url", payload.live_url),
-            ("status", payload.status),
-        ]:
-            if val is not None:
-                fields.append("%s = ?" % col)
-                values.append(val)
-        if payload.tech_stack is not None:
-            fields.append("tech_stack_json = ?")
-            values.append(json.dumps(payload.tech_stack))
-        if payload.milestones is not None:
-            fields.append("milestones_json = ?")
-            values.append(json.dumps(payload.milestones))
-        if payload.is_featured is not None:
-            fields.append("is_featured = ?")
-            values.append(1 if payload.is_featured else 0)
-
-        if fields:
-            fields.append("updated_at = ?")
-            values.append(now)
-            values.append(project_id)
-            db.execute("UPDATE projects SET %s WHERE id = ?" % ", ".join(fields), tuple(values))
+        db.execute(
+            """UPDATE projects
+               SET title = ?, tagline = ?, description = ?, difficulty = ?,
+                   github_url = ?, live_url = ?, status = ?,
+                   tech_stack_json = ?, milestones_json = ?, is_featured = ?,
+                   updated_at = ?
+               WHERE id = ? AND user_id = ?""",
+            (
+                payload.title if payload.title is not None else proj["title"],
+                payload.tagline if payload.tagline is not None else proj["tagline"],
+                payload.description if payload.description is not None else proj["description"],
+                payload.difficulty if payload.difficulty is not None else proj["difficulty"],
+                payload.github_url if payload.github_url is not None else proj["github_url"],
+                payload.live_url if payload.live_url is not None else proj["live_url"],
+                payload.status if payload.status is not None else proj["status"],
+                json.dumps(payload.tech_stack) if payload.tech_stack is not None else proj["tech_stack_json"],
+                json.dumps(payload.milestones) if payload.milestones is not None else proj["milestones_json"],
+                (1 if payload.is_featured else 0) if payload.is_featured is not None else proj["is_featured"],
+                now,
+                project_id,
+                uid,
+            ),
+        )
 
         ctx = load_student_context(db, uid)
         updated = next(p for p in ctx["projects"] if p["id"] == project_id)

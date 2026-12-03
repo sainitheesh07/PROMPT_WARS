@@ -50,7 +50,7 @@ export const AuthPage: React.FC = () => {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-ivory px-4 py-12">
+    <main className="flex min-h-screen items-center justify-center bg-ivory px-4 py-12">
       <div className="grid w-full max-w-4xl overflow-hidden rounded-2xl border border-ivory-border bg-ivory-paper shadow-editorial md:grid-cols-12">
         <div className="flex flex-col justify-between bg-petrol p-8 text-ivory md:col-span-5">
           <div>
@@ -181,6 +181,6 @@ export const AuthPage: React.FC = () => {
           </form>
         </div>
       </div>
-    </div>
+    </main>
   );
 };

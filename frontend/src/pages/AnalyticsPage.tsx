@@ -26,7 +26,7 @@ export const AnalyticsPage: React.FC = () => {
   if (!data) {
     return (
       <Layout title="Progress Analytics" subtitle="Loading telemetry...">
-        <div className="editorial-card p-8 text-center text-sm text-charcoal-muted">Loading...</div>
+        <div role="status" aria-live="polite" className="editorial-card p-8 text-center text-sm text-charcoal-muted">Loading...</div>
       </Layout>
     );
   }
@@ -75,7 +75,7 @@ export const AnalyticsPage: React.FC = () => {
         <div className="editorial-card p-6">
           <h2 className="font-serif text-xl font-semibold">Career Pulse Trajectory</h2>
           <p className="text-xs text-charcoal-muted">Recorded snapshots after each verified milestone or build</p>
-          <div className="mt-4 h-72">
+          <div role="img" aria-label="Career Pulse trajectory area chart over time" className="mt-4 h-72">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={data.readiness_trend}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E3DBD0" />
@@ -98,7 +98,7 @@ export const AnalyticsPage: React.FC = () => {
         <div className="editorial-card p-6">
           <h2 className="font-serif text-xl font-semibold">Skill Proficiency by Category</h2>
           <p className="text-xs text-charcoal-muted">Average proficiency across your active engineering domains</p>
-          <div className="mt-4 h-72">
+          <div role="img" aria-label="Skill proficiency bar chart grouped by engineering category" className="mt-4 h-72">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={data.category_breakdown}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#E3DBD0" />
@@ -114,7 +114,7 @@ export const AnalyticsPage: React.FC = () => {
 
       <div className="editorial-card mt-6 p-6">
         <h2 className="font-serif text-xl font-semibold">Target Role Benchmark Comparison</h2>
-        <div className="mt-4 h-72">
+        <div role="img" aria-label="Target role skill benchmark comparison bar chart" className="mt-4 h-72">
           <ResponsiveContainer width="100%" height="100%">
             <BarChart data={data.skill_gaps}>
               <CartesianGrid strokeDasharray="3 3" stroke="#E3DBD0" />

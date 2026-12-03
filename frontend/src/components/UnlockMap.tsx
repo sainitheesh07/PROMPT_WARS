@@ -49,7 +49,7 @@ export const UnlockMap: React.FC = () => {
 
   if (!graph) {
     return (
-      <div className="editorial-card p-6 text-center text-xs text-charcoal-muted">
+      <div role="status" aria-live="polite" className="editorial-card p-6 text-center text-xs text-charcoal-muted">
         Loading Skill-to-Internship Unlock Map...
       </div>
     );
@@ -99,7 +99,7 @@ export const UnlockMap: React.FC = () => {
           </div>
           <div className="space-y-2.5">
             {graph.skills.map((s) => (
-              <button key={s.id} onClick={() => setSelectedId(s.id)} className={nodeStyle(s)}>
+              <button key={s.id} type="button" aria-pressed={selectedId === s.id} onClick={() => setSelectedId(s.id)} className={nodeStyle(s)}>
                 <div className="flex items-center justify-between text-xs font-semibold">
                   <span>{s.label}</span>
                   <span className="font-mono">{s.proficiency}% / {s.target}%</span>
@@ -120,7 +120,7 @@ export const UnlockMap: React.FC = () => {
           </div>
           <div className="space-y-2.5">
             {graph.projects.map((p) => (
-              <button key={p.id} onClick={() => setSelectedId(p.id)} className={nodeStyle(p)}>
+              <button key={p.id} type="button" aria-pressed={selectedId === p.id} onClick={() => setSelectedId(p.id)} className={nodeStyle(p)}>
                 <div className="flex items-center justify-between gap-2 text-xs font-semibold">
                   <span className="truncate">{p.label}</span>
                   {p.score ? (
@@ -144,7 +144,7 @@ export const UnlockMap: React.FC = () => {
           </div>
           <div className="space-y-2.5">
             {graph.opportunities.map((o) => (
-              <button key={o.id} onClick={() => setSelectedId(o.id)} className={nodeStyle(o)}>
+              <button key={o.id} type="button" aria-pressed={selectedId === o.id} onClick={() => setSelectedId(o.id)} className={nodeStyle(o)}>
                 <div className="flex items-center justify-between gap-2 text-xs font-semibold">
                   <span className="truncate">{o.label}</span>
                   <span className="flex shrink-0 items-center gap-1 font-mono">

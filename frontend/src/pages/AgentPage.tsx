@@ -103,7 +103,7 @@ export const AgentPage: React.FC = () => {
       )}
 
       {actionToast && (
-        <div className="mb-4 rounded-xl border border-sage/40 bg-sage-soft px-4 py-2.5 text-xs font-semibold text-sage-dark">
+        <div role="status" aria-live="polite" className="mb-4 rounded-xl border border-sage/40 bg-sage-soft px-4 py-2.5 text-xs font-semibold text-sage-dark">
           ✓ {actionToast}
         </div>
       )}
@@ -133,7 +133,7 @@ export const AgentPage: React.FC = () => {
 
         {/* Conversation Thread */}
         <div className="editorial-card flex h-[620px] flex-col lg:col-span-8">
-          <div className="flex-1 space-y-4 overflow-y-auto p-6">
+          <div role="log" aria-live="polite" aria-label="AI Career Agent conversation" className="flex-1 space-y-4 overflow-y-auto p-6">
             {messages.length === 0 ? (
               <div className="py-16 text-center">
                 <Bot className="mx-auto h-10 w-10 text-petrol/40" />
@@ -185,14 +185,18 @@ export const AgentPage: React.FC = () => {
             }}
             className="flex items-center gap-2 border-t border-ivory-border bg-ivory-paper p-4"
           >
+            <label htmlFor="agent-chat-input" className="sr-only">
+              Message the AI Career Agent
+            </label>
             <input
+              id="agent-chat-input"
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder="Ask about skill gaps, roadmap priorities, projects, or job readiness..."
               className="flex-1 rounded-xl border border-ivory-border bg-white px-4 py-2.5 text-sm focus:border-petrol focus:outline-none"
             />
             <button type="submit" disabled={sending || !input.trim()} className="btn-primary py-2.5">
-              <Send className="h-4 w-4" />
+              <Send className="h-4 w-4" aria-hidden="true" />
               {sending ? "Thinking..." : "Send"}
             </button>
           </form>

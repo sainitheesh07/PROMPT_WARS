@@ -155,3 +155,15 @@ CREATE TABLE IF NOT EXISTS interview_sessions (
     created_at TEXT NOT NULL
 );
 
+-- Query performance indexes for user-scoped context loading
+CREATE INDEX IF NOT EXISTS idx_user_skills_user_prof ON user_skills(user_id, proficiency DESC);
+CREATE INDEX IF NOT EXISTS idx_career_assessments_user_time ON career_assessments(user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_roadmap_user_week ON roadmap_milestones(user_id, week_number ASC);
+CREATE INDEX IF NOT EXISTS idx_learning_progress_user ON learning_progress(user_id);
+CREATE INDEX IF NOT EXISTS idx_quiz_attempts_user_time ON quiz_attempts(user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_projects_user_updated ON projects(user_id, updated_at DESC);
+CREATE INDEX IF NOT EXISTS idx_bookmarks_user ON opportunity_bookmarks(user_id);
+CREATE INDEX IF NOT EXISTS idx_agent_messages_user_time ON agent_messages(user_id, created_at ASC);
+CREATE INDEX IF NOT EXISTS idx_activity_logs_user_time ON activity_logs(user_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_interview_sessions_user_time ON interview_sessions(user_id, created_at DESC);
+

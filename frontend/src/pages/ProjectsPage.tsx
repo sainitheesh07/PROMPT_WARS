@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Award, CheckSquare, ExternalLink, FolderGit2, Plus, Sparkles, Square } from "lucide-react";
 import { Layout } from "../components/ui/Layout";
 import { Badge } from "../components/ui/Badge";
-import { apiRequest } from "../lib/api";
+import { apiRequest, safeHttpUrl } from "../lib/api";
 import { useAuth } from "../context/AuthContext";
 import { ProjectItem } from "../types/careeros";
 
@@ -147,12 +147,14 @@ export const ProjectsPage: React.FC = () => {
           <div className="grid gap-4 sm:grid-cols-2">
             <input
               required
+              aria-label="Project title"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Project Title"
               className="rounded-lg border border-ivory-border bg-white px-3 py-2 text-sm"
             />
             <select
+              aria-label="Project difficulty"
               value={difficulty}
               onChange={(e) => setDifficulty(e.target.value)}
               className="rounded-lg border border-ivory-border bg-white px-3 py-2 text-sm"
@@ -163,6 +165,7 @@ export const ProjectsPage: React.FC = () => {
             </select>
           </div>
           <input
+            aria-label="Project tagline"
             value={tagline}
             onChange={(e) => setTagline(e.target.value)}
             placeholder="One-line value proposition"
@@ -170,6 +173,7 @@ export const ProjectsPage: React.FC = () => {
           />
           <textarea
             required
+            aria-label="Project architecture and description"
             rows={3}
             value={description}
             onChange={(e) => setDescription(e.target.value)}
@@ -178,12 +182,15 @@ export const ProjectsPage: React.FC = () => {
           />
           <div className="grid gap-4 sm:grid-cols-2">
             <input
+              aria-label="Comma-separated technology stack"
               value={techStack}
               onChange={(e) => setTechStack(e.target.value)}
               placeholder="Comma-separated stack"
               className="rounded-lg border border-ivory-border bg-white px-3 py-2 text-sm"
             />
             <input
+              type="url"
+              aria-label="Project GitHub URL"
               value={githubUrl}
               onChange={(e) => setGithubUrl(e.target.value)}
               placeholder="https://github.com/..."
@@ -294,13 +301,14 @@ export const ProjectsPage: React.FC = () => {
                     <button
                       key={m.id}
                       type="button"
+                      aria-pressed={m.done}
                       onClick={() => toggleMilestone(p, m.id)}
                       className="flex w-full items-center gap-2.5 rounded-lg border border-ivory-border bg-white px-3 py-2 text-left text-xs transition hover:border-petrol/40"
                     >
                       {m.done ? (
-                        <CheckSquare className="h-4 w-4 shrink-0 text-sage-dark" />
+                        <CheckSquare className="h-4 w-4 shrink-0 text-sage-dark" aria-hidden="true" />
                       ) : (
-                        <Square className="h-4 w-4 shrink-0 text-charcoal-muted" />
+                        <Square className="h-4 w-4 shrink-0 text-charcoal-muted" aria-hidden="true" />
                       )}
                       <span className={m.done ? "line-through text-charcoal-muted" : "font-medium"}>
                         {m.title}
@@ -310,8 +318,10 @@ export const ProjectsPage: React.FC = () => {
                 </div>
 
                 <div className="mt-4 flex flex-wrap items-center gap-2">
-                  <FolderGit2 className="h-4 w-4 text-petrol" />
+                  <FolderGit2 className="h-4 w-4 text-petrol" aria-hidden="true" />
                   <input
+                    type="url"
+                    aria-label={`GitHub repository URL for ${p.title}`}
                     defaultValue={p.github_url}
                     onBlur={(e) => {
                       if (e.target.value !== p.github_url) updateGithubUrl(p, e.target.value);
@@ -327,14 +337,15 @@ export const ProjectsPage: React.FC = () => {
                   >
                     {scanningId === p.id ? "Scanning..." : "Scan Live GitHub"}
                   </button>
-                  {p.github_url && (
+                  {safeHttpUrl(p.github_url) && (
                     <a
-                      href={p.github_url}
+                      href={safeHttpUrl(p.github_url)!}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
+                      aria-label={`Open ${p.title} on GitHub`}
                       className="rounded-lg border border-ivory-border bg-white p-1.5 text-petrol"
                     >
-                      <ExternalLink className="h-3.5 w-3.5" />
+                      <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                     </a>
                   )}
                 </div>

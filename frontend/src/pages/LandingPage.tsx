@@ -136,14 +136,14 @@ export const LandingPage: React.FC = () => {
             <div className="rounded-2xl border border-petrol/15 bg-petrol p-6 text-ivory shadow-editorial sm:p-8">
               <div className="flex items-center justify-between border-b border-white/10 pb-4">
                 <div>
-                  <div className="text-xs uppercase tracking-widest text-ivory/60">
+                  <div className="text-xs uppercase tracking-widest text-ivory/80">
                     Career Readiness Intelligence
                   </div>
                   <div className="mt-1 font-serif text-2xl font-semibold">Career Pulse</div>
                 </div>
                 <div className="rounded-xl bg-petrol-dark px-3.5 py-2 text-right">
                   <div className="font-mono text-2xl font-bold text-marigold">71.2</div>
-                  <div className="text-[10px] uppercase tracking-wider text-ivory/60">/ 100</div>
+                  <div className="text-[10px] uppercase tracking-wider text-ivory/80">/ 100</div>
                 </div>
               </div>
 
@@ -174,7 +174,7 @@ export const LandingPage: React.FC = () => {
                 <p className="mt-1 text-sm font-medium text-white">
                   Finish Redis 1,000 req/s benchmarks on Rate Limiter to close System Design & Caching (42% → 70%).
                 </p>
-                <p className="mt-1.5 text-xs text-ivory/70">
+                <p className="mt-1.5 text-xs text-ivory/80">
                   Unlocks Backend Systems Internships (+8 Career Pulse points).
                 </p>
               </div>

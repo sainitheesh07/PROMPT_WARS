@@ -126,15 +126,15 @@ class QuizSubmission(BaseModel):
 
 
 class ProjectCreate(BaseModel):
-    title: str
-    tagline: str = ""
-    description: str
-    difficulty: str = "Intermediate"
+    title: str = Field(..., min_length=1, max_length=160)
+    tagline: str = Field("", max_length=240)
+    description: str = Field(..., min_length=1, max_length=4000)
+    difficulty: str = Field("Intermediate", regex="^(Beginner|Intermediate|Advanced)$")
     tech_stack: List[str] = []
     milestones: List[Dict[str, Any]] = []
-    github_url: str = ""
-    live_url: str = ""
-    status: str = "in_progress"
+    github_url: str = Field("", max_length=300)
+    live_url: str = Field("", max_length=300)
+    status: str = Field("in_progress", regex="^(planned|in_progress|completed)$")
 
     @validator("github_url", "live_url")
     def validate_urls(cls, v: str) -> str:
@@ -142,15 +142,15 @@ class ProjectCreate(BaseModel):
 
 
 class ProjectUpdate(BaseModel):
-    title: Optional[str] = None
-    tagline: Optional[str] = None
-    description: Optional[str] = None
-    difficulty: Optional[str] = None
+    title: Optional[str] = Field(None, min_length=1, max_length=160)
+    tagline: Optional[str] = Field(None, max_length=240)
+    description: Optional[str] = Field(None, min_length=1, max_length=4000)
+    difficulty: Optional[str] = Field(None, regex="^(Beginner|Intermediate|Advanced)$")
     tech_stack: Optional[List[str]] = None
     milestones: Optional[List[Dict[str, Any]]] = None
-    github_url: Optional[str] = None
-    live_url: Optional[str] = None
-    status: Optional[str] = None
+    github_url: Optional[str] = Field(None, max_length=300)
+    live_url: Optional[str] = Field(None, max_length=300)
+    status: Optional[str] = Field(None, regex="^(planned|in_progress|completed)$")
     is_featured: Optional[bool] = None
 
     @validator("github_url", "live_url")
@@ -159,41 +159,41 @@ class ProjectUpdate(BaseModel):
 
 
 class OpportunityBookmarkInput(BaseModel):
-    opportunity_id: str
+    opportunity_id: str = Field(..., min_length=1, max_length=120)
     status: str = Field("saved", regex="^(saved|applied|interviewing|accepted|rejected)$")
-    custom_pitch: Optional[str] = None
+    custom_pitch: Optional[str] = Field(None, max_length=4000)
 
 
 class ResumeMatchInput(BaseModel):
-    job_description: str
-    role_title: Optional[str] = None
+    job_description: str = Field(..., min_length=1, max_length=10000)
+    role_title: Optional[str] = Field(None, max_length=160)
 
 
 class AgentChatInput(BaseModel):
-    message: str = Field(..., min_length=1)
+    message: str = Field(..., min_length=1, max_length=2000)
 
 
 class InterviewEvaluateInput(BaseModel):
-    question: str
-    answer: str
-    context_type: str = "technical"
-    project_id: Optional[str] = None
+    question: str = Field(..., min_length=1, max_length=1000)
+    answer: str = Field(..., min_length=1, max_length=5000)
+    context_type: str = Field("technical", max_length=80)
+    project_id: Optional[str] = Field(None, max_length=120)
 
 
 class InterviewFollowupInput(BaseModel):
-    question: str
-    turn1_answer: str
-    context_type: str = "technical"
-    project_id: Optional[str] = None
+    question: str = Field(..., min_length=1, max_length=1000)
+    turn1_answer: str = Field(..., min_length=1, max_length=5000)
+    context_type: str = Field("technical", max_length=80)
+    project_id: Optional[str] = Field(None, max_length=120)
 
 
 class InterviewSessionFinalizeInput(BaseModel):
-    turn1_question: str
-    turn1_answer: str
-    turn2_question: str
-    turn2_answer: str
-    context_type: str = "technical"
-    project_id: Optional[str] = None
+    turn1_question: str = Field(..., min_length=1, max_length=1000)
+    turn1_answer: str = Field(..., min_length=1, max_length=5000)
+    turn2_question: str = Field(..., min_length=1, max_length=1000)
+    turn2_answer: str = Field(..., min_length=1, max_length=5000)
+    context_type: str = Field("technical", max_length=80)
+    project_id: Optional[str] = Field(None, max_length=120)
 
 
 class CareerSimulationInput(BaseModel):
@@ -204,5 +204,5 @@ class CareerSimulationInput(BaseModel):
 
 
 class GitHubVerifyInput(BaseModel):
-    github_url: str
+    github_url: str = Field(..., min_length=1, max_length=300)
 

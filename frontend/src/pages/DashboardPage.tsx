@@ -38,7 +38,7 @@ export const DashboardPage: React.FC = () => {
   if (loading || !data) {
     return (
       <Layout title="Career Dashboard" subtitle="Loading Career Readiness Intelligence...">
-        <div className="editorial-card p-10 text-center text-sm text-charcoal-muted">
+        <div role="status" aria-live="polite" className="editorial-card p-10 text-center text-sm text-charcoal-muted">
           Calculating your live Career Pulse from database records...
         </div>
       </Layout>
@@ -187,7 +187,14 @@ export const DashboardPage: React.FC = () => {
                   </span>
                   <span className="font-mono text-petrol">{dim.score.toFixed(1)}%</span>
                 </div>
-                <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-ivory">
+                <div
+                  role="progressbar"
+                  aria-label={`${dim.label} score`}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={Math.round(dim.score)}
+                  className="mt-2 h-2 w-full overflow-hidden rounded-full bg-ivory"
+                >
                   <div
                     className={`h-full rounded-full transition-all duration-500 ${
                       dim.score >= 75 ? "bg-sage-dark" : "bg-marigold"
@@ -226,7 +233,14 @@ export const DashboardPage: React.FC = () => {
                   </div>
                   <div className="text-[11px] text-charcoal-muted">Target {g.target}%</div>
                 </div>
-                <div className="relative h-2.5 flex-1 overflow-hidden rounded-full bg-ivory">
+                <div
+                  role="progressbar"
+                  aria-label={`${g.skill_name} coverage`}
+                  aria-valuemin={0}
+                  aria-valuemax={100}
+                  aria-valuenow={Math.round(g.current)}
+                  className="relative h-2.5 flex-1 overflow-hidden rounded-full bg-ivory"
+                >
                   <div
                     className={`h-full rounded-full ${
                       g.status === "mastered"

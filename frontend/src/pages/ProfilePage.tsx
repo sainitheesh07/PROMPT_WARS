@@ -3,7 +3,7 @@ import { Award, CheckCircle2, ExternalLink, FileText, Printer, Share2, Sparkles 
 import { QRCodeSVG } from "qrcode.react";
 import { Layout } from "../components/ui/Layout";
 import { Badge } from "../components/ui/Badge";
-import { apiRequest } from "../lib/api";
+import { apiRequest, safeHttpUrl } from "../lib/api";
 import { useAuth } from "../context/AuthContext";
 
 export const ProfilePage: React.FC = () => {
@@ -64,7 +64,7 @@ export const ProfilePage: React.FC = () => {
   if (!data) {
     return (
       <Layout title="Professional Identity" subtitle="Loading Living Portfolio...">
-        <div className="editorial-card p-8 text-center text-sm text-charcoal-muted">Loading...</div>
+        <div role="status" aria-live="polite" className="editorial-card p-8 text-center text-sm text-charcoal-muted">Loading...</div>
       </Layout>
     );
   }
@@ -114,7 +114,7 @@ export const ProfilePage: React.FC = () => {
               <div className="font-mono text-xl font-bold text-marigold">
                 {data.career_pulse.overall_score.toFixed(1)}
               </div>
-              <div className="text-[10px] uppercase tracking-wider text-ivory/70">Career Pulse</div>
+              <div className="text-[10px] uppercase tracking-wider text-ivory/80">Career Pulse</div>
             </div>
           </div>
 
@@ -158,9 +158,9 @@ export const ProfilePage: React.FC = () => {
                   <p className="mt-1 text-xs leading-relaxed text-charcoal-muted">{p.description}</p>
                   <div className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px]">
                     <span className="font-mono text-petrol">{p.tech_stack.join(" · ")}</span>
-                    {p.github_url && (
-                      <a href={p.github_url} target="_blank" rel="noreferrer" className="no-print font-semibold text-vermilion hover:underline">
-                        GitHub Repo <ExternalLink className="inline h-3 w-3" />
+                    {safeHttpUrl(p.github_url) && (
+                      <a href={safeHttpUrl(p.github_url)!} target="_blank" rel="noopener noreferrer" className="no-print font-semibold text-vermilion hover:underline">
+                        GitHub Repo <ExternalLink className="inline h-3 w-3" aria-hidden="true" />
                       </a>
                     )}
                   </div>
@@ -183,7 +183,7 @@ export const ProfilePage: React.FC = () => {
               <a
                 href={`/portfolio/${data.user.username}`}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="no-print mt-1 inline-block text-xs font-semibold text-vermilion hover:underline"
               >
                 Open Public Living Portfolio →
@@ -201,34 +201,52 @@ export const ProfilePage: React.FC = () => {
             <div className="flex items-center justify-between">
               <h3 className="font-serif text-lg font-semibold">Edit Brand & Links</h3>
               <button type="button" onClick={generateSummary} className="btn-secondary px-2.5 py-1 text-xs">
-                <Sparkles className="h-3.5 w-3.5 text-vermilion" /> AI Summary
+                <Sparkles className="h-3.5 w-3.5 text-vermilion" aria-hidden="true" /> AI Summary
               </button>
             </div>
-            <input
-              value={headline}
-              onChange={(e) => setHeadline(e.target.value)}
-              placeholder="Headline"
-              className="w-full rounded-lg border border-ivory-border bg-white px-3 py-2 text-xs"
-            />
-            <textarea
-              rows={3}
-              value={bio}
-              onChange={(e) => setBio(e.target.value)}
-              placeholder="Professional summary"
-              className="w-full rounded-lg border border-ivory-border bg-white px-3 py-2 text-xs"
-            />
-            <input
-              value={githubUrl}
-              onChange={(e) => setGithubUrl(e.target.value)}
-              placeholder="GitHub URL"
-              className="w-full rounded-lg border border-ivory-border bg-white px-3 py-2 text-xs"
-            />
-            <input
-              value={linkedinUrl}
-              onChange={(e) => setLinkedinUrl(e.target.value)}
-              placeholder="LinkedIn URL"
-              className="w-full rounded-lg border border-ivory-border bg-white px-3 py-2 text-xs"
-            />
+            <div>
+              <label htmlFor="prof-headline" className="sr-only">Professional Headline</label>
+              <input
+                id="prof-headline"
+                value={headline}
+                onChange={(e) => setHeadline(e.target.value)}
+                placeholder="Headline"
+                className="w-full rounded-lg border border-ivory-border bg-white px-3 py-2 text-xs"
+              />
+            </div>
+            <div>
+              <label htmlFor="prof-bio" className="sr-only">Professional Summary</label>
+              <textarea
+                id="prof-bio"
+                rows={3}
+                value={bio}
+                onChange={(e) => setBio(e.target.value)}
+                placeholder="Professional summary"
+                className="w-full rounded-lg border border-ivory-border bg-white px-3 py-2 text-xs"
+              />
+            </div>
+            <div>
+              <label htmlFor="prof-github" className="sr-only">GitHub URL</label>
+              <input
+                id="prof-github"
+                type="url"
+                value={githubUrl}
+                onChange={(e) => setGithubUrl(e.target.value)}
+                placeholder="GitHub URL"
+                className="w-full rounded-lg border border-ivory-border bg-white px-3 py-2 text-xs"
+              />
+            </div>
+            <div>
+              <label htmlFor="prof-linkedin" className="sr-only">LinkedIn URL</label>
+              <input
+                id="prof-linkedin"
+                type="url"
+                value={linkedinUrl}
+                onChange={(e) => setLinkedinUrl(e.target.value)}
+                placeholder="LinkedIn URL"
+                className="w-full rounded-lg border border-ivory-border bg-white px-3 py-2 text-xs"
+              />
+            </div>
             <button type="submit" className="btn-petrol w-full text-xs">
               Save Identity & Update Career Pulse
             </button>
@@ -240,13 +258,13 @@ export const ProfilePage: React.FC = () => {
               <div className="mt-3 space-y-2 text-xs">
                 {audit.linkedin_suggestions.map((tip: string, i: number) => (
                   <div key={i} className="flex gap-2 rounded-lg bg-white p-2.5">
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-petrol" />
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-petrol" aria-hidden="true" />
                     <span>{tip}</span>
                   </div>
                 ))}
                 {audit.github_evaluation.recommendations.map((tip: string, i: number) => (
                   <div key={i} className="flex gap-2 rounded-lg bg-white p-2.5">
-                    <CheckCircle2 className="h-4 w-4 shrink-0 text-vermilion" />
+                    <CheckCircle2 className="h-4 w-4 shrink-0 text-vermilion" aria-hidden="true" />
                     <span>{tip}</span>
                   </div>
                 ))}
@@ -256,16 +274,18 @@ export const ProfilePage: React.FC = () => {
 
           <div className="editorial-card p-5">
             <div className="flex items-center gap-2">
-              <FileText className="h-4 w-4 text-vermilion" />
+              <FileText className="h-4 w-4 text-vermilion" aria-hidden="true" />
               <h3 className="font-serif text-lg font-semibold">Resume–JD Matcher</h3>
             </div>
+            <label htmlFor="prof-jd-text" className="sr-only">Target Job Description</label>
             <textarea
+              id="prof-jd-text"
               rows={3}
               value={jdText}
               onChange={(e) => setJdText(e.target.value)}
               className="mt-3 w-full rounded-lg border border-ivory-border bg-white p-3 text-xs"
             />
-            <button onClick={runJdMatch} className="btn-primary mt-2.5 w-full text-xs">
+            <button type="button" onClick={runJdMatch} className="btn-primary mt-2.5 w-full text-xs">
               Analyze Match Against My Living Profile
             </button>
 

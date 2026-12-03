@@ -8,6 +8,9 @@ from app.config import settings
 class AIProviderService:
     """Configurable LLM provider abstraction with transparent deterministic fallback."""
 
+    def __init__(self) -> None:
+        self._session = requests.Session()
+
     @staticmethod
     def _fallback_response(reason: str) -> Dict[str, Any]:
         return {
@@ -61,7 +64,7 @@ class AIProviderService:
                     "contents": [{"role": "user", "parts": [{"text": user_prompt}]}],
                     "generationConfig": {"temperature": temperature, "maxOutputTokens": 1200},
                 }
-                resp = requests.post(url, headers=headers, json=payload, timeout=18)
+                resp = self._session.post(url, headers=headers, json=payload, timeout=18)
                 if resp.status_code == 200:
                     data = resp.json()
                     text = (
@@ -96,7 +99,7 @@ class AIProviderService:
                         {"role": "user", "content": user_prompt},
                     ],
                 }
-                resp = requests.post(url, headers=headers, json=payload, timeout=18)
+                resp = self._session.post(url, headers=headers, json=payload, timeout=18)
                 if resp.status_code == 200:
                     data = resp.json()
                     text = data["choices"][0]["message"]["content"].strip()

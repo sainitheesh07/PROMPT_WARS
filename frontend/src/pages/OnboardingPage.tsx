@@ -84,7 +84,7 @@ export const OnboardingPage: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-ivory px-4 py-10">
+    <main className="min-h-screen bg-ivory px-4 py-10">
       <div className="mx-auto max-w-3xl">
         <div className="mb-6">
           <div className="text-xs font-semibold uppercase tracking-widest text-petrol">
@@ -102,10 +102,11 @@ export const OnboardingPage: React.FC = () => {
         <form onSubmit={handleSubmit} className="editorial-card space-y-6 p-6 sm:p-8">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-charcoal-muted">
+              <label htmlFor="onb-college" className="text-xs font-semibold uppercase tracking-wider text-charcoal-muted">
                 College / University
               </label>
               <input
+                id="onb-college"
                 required
                 value={college}
                 onChange={(e) => setCollege(e.target.value)}
@@ -113,10 +114,11 @@ export const OnboardingPage: React.FC = () => {
               />
             </div>
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-charcoal-muted">
+              <label htmlFor="onb-degree" className="text-xs font-semibold uppercase tracking-wider text-charcoal-muted">
                 Degree & Branch
               </label>
               <input
+                id="onb-degree"
                 required
                 value={degree}
                 onChange={(e) => setDegree(e.target.value)}
@@ -124,10 +126,11 @@ export const OnboardingPage: React.FC = () => {
               />
             </div>
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-charcoal-muted">
+              <label htmlFor="onb-semester" className="text-xs font-semibold uppercase tracking-wider text-charcoal-muted">
                 Current Semester (1–8)
               </label>
               <input
+                id="onb-semester"
                 type="number"
                 min={1}
                 max={8}
@@ -137,10 +140,11 @@ export const OnboardingPage: React.FC = () => {
               />
             </div>
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-charcoal-muted">
+              <label htmlFor="onb-cgpa" className="text-xs font-semibold uppercase tracking-wider text-charcoal-muted">
                 CGPA (out of 10)
               </label>
               <input
+                id="onb-cgpa"
                 type="number"
                 step="0.01"
                 min={0}
@@ -151,10 +155,11 @@ export const OnboardingPage: React.FC = () => {
               />
             </div>
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-charcoal-muted">
+              <label htmlFor="onb-timeline" className="text-xs font-semibold uppercase tracking-wider text-charcoal-muted">
                 Target Timeline (Weeks)
               </label>
               <input
+                id="onb-timeline"
                 type="number"
                 min={4}
                 max={52}
@@ -164,10 +169,11 @@ export const OnboardingPage: React.FC = () => {
               />
             </div>
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-charcoal-muted">
+              <label htmlFor="onb-hours" className="text-xs font-semibold uppercase tracking-wider text-charcoal-muted">
                 Weekly Study/Build Hours
               </label>
               <input
+                id="onb-hours"
                 type="number"
                 min={2}
                 max={60}
@@ -179,16 +185,17 @@ export const OnboardingPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-charcoal-muted">
+            <span id="onb-interests-label" className="text-xs font-semibold uppercase tracking-wider text-charcoal-muted">
               Technical Interests
-            </label>
-            <div className="mt-2 flex flex-wrap gap-2">
+            </span>
+            <div role="group" aria-labelledby="onb-interests-label" className="mt-2 flex flex-wrap gap-2">
               {INTEREST_OPTIONS.map((tag) => {
                 const active = interests.includes(tag);
                 return (
                   <button
                     key={tag}
                     type="button"
+                    aria-pressed={active}
                     onClick={() => toggleInterest(tag)}
                     className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold capitalize transition ${
                       active
@@ -196,7 +203,7 @@ export const OnboardingPage: React.FC = () => {
                         : "border-ivory-border bg-white text-charcoal-muted hover:border-petrol/40"
                     }`}
                   >
-                    {active && <Check className="h-3 w-3" />}
+                    {active && <Check className="h-3 w-3" aria-hidden="true" />}
                     {tag}
                   </button>
                 );
@@ -205,19 +212,21 @@ export const OnboardingPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-charcoal-muted">
+            <span className="text-xs font-semibold uppercase tracking-wider text-charcoal-muted">
               Current Skill Comfort (0–100%)
-            </label>
+            </span>
             <div className="mt-3 grid gap-3 sm:grid-cols-2">
               {STARTER_SKILLS.map((sk) => {
                 const val = skillLevels[sk.skill_name] ?? 0;
+                const sliderId = `onb-skill-${sk.skill_name.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}`;
                 return (
                   <div key={sk.skill_name} className="rounded-lg border border-ivory-border bg-white p-3">
-                    <div className="flex justify-between text-xs font-semibold">
+                    <label htmlFor={sliderId} className="flex justify-between text-xs font-semibold">
                       <span>{sk.skill_name}</span>
                       <span className="font-mono text-petrol">{val}%</span>
-                    </div>
+                    </label>
                     <input
+                      id={sliderId}
                       type="range"
                       min={0}
                       max={100}
@@ -236,10 +245,12 @@ export const OnboardingPage: React.FC = () => {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-charcoal-muted">
+              <label htmlFor="onb-github" className="text-xs font-semibold uppercase tracking-wider text-charcoal-muted">
                 GitHub URL (Optional)
               </label>
               <input
+                id="onb-github"
+                type="url"
                 value={githubUrl}
                 onChange={(e) => setGithubUrl(e.target.value)}
                 placeholder="https://github.com/username"
@@ -247,10 +258,11 @@ export const OnboardingPage: React.FC = () => {
               />
             </div>
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-charcoal-muted">
+              <label htmlFor="onb-grad-year" className="text-xs font-semibold uppercase tracking-wider text-charcoal-muted">
                 Graduation Year
               </label>
               <input
+                id="onb-grad-year"
                 type="number"
                 value={graduationYear}
                 onChange={(e) => setGraduationYear(Number(e.target.value))}
@@ -260,10 +272,11 @@ export const OnboardingPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="text-xs font-semibold uppercase tracking-wider text-charcoal-muted">
+            <label htmlFor="onb-bio" className="text-xs font-semibold uppercase tracking-wider text-charcoal-muted">
               Short Background / Goal Note
             </label>
             <textarea
+              id="onb-bio"
               rows={2}
               value={bio}
               onChange={(e) => setBio(e.target.value)}
@@ -274,10 +287,10 @@ export const OnboardingPage: React.FC = () => {
 
           <button type="submit" disabled={saving} className="btn-primary w-full py-3">
             {saving ? "Computing Baseline & Roadmap..." : "Save Profile & Discover Matching Careers"}
-            <ArrowRight className="h-4 w-4" />
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </button>
         </form>
       </div>
-    </div>
+    </main>
   );
 };

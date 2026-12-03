@@ -1,8 +1,8 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { Award, BookOpen, CheckCircle2, Clock, ExternalLink, HelpCircle } from "lucide-react";
 import { Layout } from "../components/ui/Layout";
 import { Badge } from "../components/ui/Badge";
-import { apiRequest } from "../lib/api";
+import { apiRequest, safeHttpUrl } from "../lib/api";
 import { useAuth } from "../context/AuthContext";
 import { LearningResource } from "../types/careeros";
 
@@ -59,8 +59,9 @@ export const LearnPage: React.FC = () => {
     await refreshSession();
   };
 
-  const filtered = resources.filter((r) =>
-    difficulty === "All" ? true : r.difficulty === difficulty
+  const filtered = useMemo(
+    () => resources.filter((r) => (difficulty === "All" ? true : r.difficulty === difficulty)),
+    [resources, difficulty]
   );
 
   return (
@@ -68,8 +69,11 @@ export const LearnPage: React.FC = () => {
       title="Intelligent Learning Hub"
       subtitle="Verified, real external resources prioritized by your exact skill gaps + diagnostic skill quizzes."
       actions={
-        <div className="flex rounded-lg border border-ivory-border bg-ivory-paper p-1">
+        <div role="tablist" aria-label="Learning Hub views" className="flex rounded-lg border border-ivory-border bg-ivory-paper p-1">
           <button
+            type="button"
+            role="tab"
+            aria-selected={tab === "resources"}
             onClick={() => setTab("resources")}
             className={`rounded-md px-3 py-1.5 text-xs font-semibold ${
               tab === "resources" ? "bg-petrol text-ivory" : "text-charcoal-muted"
@@ -78,6 +82,9 @@ export const LearnPage: React.FC = () => {
             Curated Resources
           </button>
           <button
+            type="button"
+            role="tab"
+            aria-selected={tab === "quizzes"}
             onClick={() => setTab("quizzes")}
             className={`rounded-md px-3 py-1.5 text-xs font-semibold ${
               tab === "quizzes" ? "bg-petrol text-ivory" : "text-charcoal-muted"
@@ -104,10 +111,12 @@ export const LearnPage: React.FC = () => {
           </div>
         </div>
         {tab === "resources" && (
-          <div className="flex gap-1.5">
+          <div role="group" aria-label="Filter resources by difficulty" className="flex gap-1.5">
             {["All", "Beginner", "Intermediate", "Advanced"].map((lvl) => (
               <button
                 key={lvl}
+                type="button"
+                aria-pressed={difficulty === lvl}
                 onClick={() => setDifficulty(lvl)}
                 className={`rounded-lg border px-3 py-1.5 text-xs font-semibold ${
                   difficulty === lvl
@@ -146,15 +155,19 @@ export const LearnPage: React.FC = () => {
               </div>
 
               <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-ivory-border pt-3.5">
-                <a
-                  href={res.url}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-petrol hover:underline"
-                >
-                  <BookOpen className="h-3.5 w-3.5" /> Open Official Resource{" "}
-                  <ExternalLink className="h-3 w-3" />
-                </a>
+                {safeHttpUrl(res.url) ? (
+                  <a
+                    href={safeHttpUrl(res.url)!}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-petrol hover:underline"
+                  >
+                    <BookOpen className="h-3.5 w-3.5" aria-hidden="true" /> Open Official Resource{" "}
+                    <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                  </a>
+                ) : (
+                  <span className="text-xs text-charcoal-muted">{res.provider}</span>
+                )}
 
                 <div className="flex items-center gap-1.5">
                   <button
@@ -239,6 +252,7 @@ export const LearnPage: React.FC = () => {
                             <button
                               key={optIdx}
                               type="button"
+                              aria-pressed={chosen}
                               disabled={Boolean(quizResult)}
                               onClick={() =>
                                 setAnswers((prev) => prev.map((v, i) => (i === qIdx ? optIdx : v)))

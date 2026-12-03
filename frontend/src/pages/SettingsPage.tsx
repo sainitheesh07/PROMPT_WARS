@@ -93,7 +93,7 @@ export const SettingsPage: React.FC = () => {
       subtitle="Manage academic parameters, skill inventory, AI provider configuration, and demo data."
     >
       {savedMsg && (
-        <div className="mb-5 rounded-xl border border-sage/40 bg-sage-soft px-4 py-2.5 text-xs font-semibold text-sage-dark">
+        <div role="status" aria-live="polite" className="mb-5 rounded-xl border border-sage/40 bg-sage-soft px-4 py-2.5 text-xs font-semibold text-sage-dark">
           ✓ {savedMsg}
         </div>
       )}
@@ -103,28 +103,28 @@ export const SettingsPage: React.FC = () => {
           <h2 className="font-serif text-xl font-semibold">Academic & Cadence Preferences</h2>
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="text-xs font-semibold text-charcoal-muted">Full Name</label>
-              <input value={fullName} onChange={(e) => setFullName(e.target.value)} className="mt-1 w-full rounded-lg border border-ivory-border bg-white px-3 py-2 text-sm" />
+              <label htmlFor="settings-fullname" className="text-xs font-semibold text-charcoal-muted">Full Name</label>
+              <input id="settings-fullname" value={fullName} onChange={(e) => setFullName(e.target.value)} className="mt-1 w-full rounded-lg border border-ivory-border bg-white px-3 py-2 text-sm" />
             </div>
             <div>
-              <label className="text-xs font-semibold text-charcoal-muted">College</label>
-              <input value={college} onChange={(e) => setCollege(e.target.value)} className="mt-1 w-full rounded-lg border border-ivory-border bg-white px-3 py-2 text-sm" />
+              <label htmlFor="settings-college" className="text-xs font-semibold text-charcoal-muted">College</label>
+              <input id="settings-college" value={college} onChange={(e) => setCollege(e.target.value)} className="mt-1 w-full rounded-lg border border-ivory-border bg-white px-3 py-2 text-sm" />
             </div>
             <div>
-              <label className="text-xs font-semibold text-charcoal-muted">Semester</label>
-              <input type="number" min={1} max={8} value={semester} onChange={(e) => setSemester(Number(e.target.value))} className="mt-1 w-full rounded-lg border border-ivory-border bg-white px-3 py-2 text-sm" />
+              <label htmlFor="settings-semester" className="text-xs font-semibold text-charcoal-muted">Semester</label>
+              <input id="settings-semester" type="number" min={1} max={8} value={semester} onChange={(e) => setSemester(Number(e.target.value))} className="mt-1 w-full rounded-lg border border-ivory-border bg-white px-3 py-2 text-sm" />
             </div>
             <div>
-              <label className="text-xs font-semibold text-charcoal-muted">CGPA</label>
-              <input type="number" step="0.01" min={0} max={10} value={cgpa} onChange={(e) => setCgpa(Number(e.target.value))} className="mt-1 w-full rounded-lg border border-ivory-border bg-white px-3 py-2 text-sm" />
+              <label htmlFor="settings-cgpa" className="text-xs font-semibold text-charcoal-muted">CGPA</label>
+              <input id="settings-cgpa" type="number" step="0.01" min={0} max={10} value={cgpa} onChange={(e) => setCgpa(Number(e.target.value))} className="mt-1 w-full rounded-lg border border-ivory-border bg-white px-3 py-2 text-sm" />
             </div>
             <div>
-              <label className="text-xs font-semibold text-charcoal-muted">Weekly Hours</label>
-              <input type="number" min={2} max={60} value={hoursPerWeek} onChange={(e) => setHoursPerWeek(Number(e.target.value))} className="mt-1 w-full rounded-lg border border-ivory-border bg-white px-3 py-2 text-sm" />
+              <label htmlFor="settings-hours" className="text-xs font-semibold text-charcoal-muted">Weekly Hours</label>
+              <input id="settings-hours" type="number" min={2} max={60} value={hoursPerWeek} onChange={(e) => setHoursPerWeek(Number(e.target.value))} className="mt-1 w-full rounded-lg border border-ivory-border bg-white px-3 py-2 text-sm" />
             </div>
             <div>
-              <label className="text-xs font-semibold text-charcoal-muted">Daily Goal (mins)</label>
-              <input type="number" min={15} max={360} value={dailyGoal} onChange={(e) => setDailyGoal(Number(e.target.value))} className="mt-1 w-full rounded-lg border border-ivory-border bg-white px-3 py-2 text-sm" />
+              <label htmlFor="settings-daily-goal" className="text-xs font-semibold text-charcoal-muted">Daily Goal (mins)</label>
+              <input id="settings-daily-goal" type="number" min={15} max={360} value={dailyGoal} onChange={(e) => setDailyGoal(Number(e.target.value))} className="mt-1 w-full rounded-lg border border-ivory-border bg-white px-3 py-2 text-sm" />
             </div>
           </div>
           <button type="submit" className="btn-petrol text-xs">
@@ -169,12 +169,13 @@ export const SettingsPage: React.FC = () => {
         <h2 className="font-serif text-xl font-semibold">Skill Inventory</h2>
         <form onSubmit={addSkill} className="mt-4 flex flex-wrap gap-2">
           <input
+            aria-label="Skill name"
             value={newSkillName}
             onChange={(e) => setNewSkillName(e.target.value)}
             placeholder="Skill name (e.g. Redis, Docker & Linux)"
             className="flex-1 rounded-lg border border-ivory-border bg-white px-3 py-2 text-xs"
           />
-          <select value={newSkillCat} onChange={(e) => setNewSkillCat(e.target.value)} className="rounded-lg border border-ivory-border bg-white px-3 py-2 text-xs">
+          <select aria-label="Skill category" value={newSkillCat} onChange={(e) => setNewSkillCat(e.target.value)} className="rounded-lg border border-ivory-border bg-white px-3 py-2 text-xs">
             <option>Backend</option>
             <option>Language</option>
             <option>Data</option>
@@ -183,9 +184,9 @@ export const SettingsPage: React.FC = () => {
             <option>Cloud/DevOps</option>
             <option>CS Core</option>
           </select>
-          <input type="number" min={10} max={100} value={newSkillProf} onChange={(e) => setNewSkillProf(Number(e.target.value))} className="w-20 rounded-lg border border-ivory-border bg-white px-3 py-2 text-xs" />
+          <input aria-label="Skill proficiency percentage" type="number" min={10} max={100} value={newSkillProf} onChange={(e) => setNewSkillProf(Number(e.target.value))} className="w-20 rounded-lg border border-ivory-border bg-white px-3 py-2 text-xs" />
           <button type="submit" className="btn-primary text-xs">
-            <Plus className="h-3.5 w-3.5" /> Upsert Skill
+            <Plus className="h-3.5 w-3.5" aria-hidden="true" /> Upsert Skill
           </button>
         </form>
 
@@ -200,8 +201,8 @@ export const SettingsPage: React.FC = () => {
                   {s.category} · {s.proficiency}% ({s.source})
                 </div>
               </div>
-              <button onClick={() => deleteSkill(s.id)} className="text-charcoal-muted hover:text-vermilion">
-                <Trash2 className="h-3.5 w-3.5" />
+              <button type="button" aria-label={`Delete ${s.skill_name}`} onClick={() => deleteSkill(s.id)} className="text-charcoal-muted hover:text-vermilion">
+                <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
               </button>
             </div>
           ))}

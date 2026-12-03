@@ -72,7 +72,7 @@ export const Layout: React.FC<{
             <div className="font-serif text-lg font-semibold leading-none tracking-tight">
               CareerOS
             </div>
-            <div className="mt-1 text-[11px] uppercase tracking-widest text-ivory/60">
+            <div className="mt-1 text-[11px] uppercase tracking-widest text-ivory/80">
               Clarity Engine
             </div>
           </div>
@@ -80,7 +80,7 @@ export const Layout: React.FC<{
         <button
           type="button"
           aria-label="Close navigation menu"
-          className="rounded p-1 text-ivory/70 lg:hidden"
+          className="rounded p-1 text-ivory/80 lg:hidden"
           onClick={() => setMobileOpen(false)}
         >
           <X className="h-5 w-5" aria-hidden="true" />
@@ -146,7 +146,7 @@ export const Layout: React.FC<{
             <div className="truncate text-sm font-semibold text-white">
               {user?.full_name}
             </div>
-            <div className="truncate text-xs text-ivory/60">
+            <div className="truncate text-xs text-ivory/80">
               {profile?.degree ? `Sem ${profile.semester} · ${profile.degree.split(" ")[0]}` : user?.email}
             </div>
           </div>
@@ -158,7 +158,7 @@ export const Layout: React.FC<{
               navigate("/");
             }}
             title="Sign out"
-            className="rounded-lg p-2 text-ivory/70 transition hover:bg-white/10 hover:text-white"
+            className="rounded-lg p-2 text-ivory/80 transition hover:bg-white/10 hover:text-white"
           >
             <LogOut className="h-4 w-4" aria-hidden="true" />
           </button>

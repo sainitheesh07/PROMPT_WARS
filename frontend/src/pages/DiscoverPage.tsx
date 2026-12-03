@@ -101,9 +101,9 @@ export const DiscoverPage: React.FC = () => {
       }
     >
       {banner && (
-        <div className="mb-6 flex items-center justify-between rounded-xl border border-sage/40 bg-sage-soft px-4 py-3 text-sm font-medium text-sage-dark">
+        <div role="status" aria-live="polite" className="mb-6 flex items-center justify-between rounded-xl border border-sage/40 bg-sage-soft px-4 py-3 text-sm font-medium text-sage-dark">
           <span>{banner}</span>
-          <button onClick={() => navigate("/roadmap")} className="font-semibold underline">
+          <button type="button" onClick={() => navigate("/roadmap")} className="font-semibold underline">
             Go to Roadmap →
           </button>
         </div>
@@ -129,13 +129,14 @@ export const DiscoverPage: React.FC = () => {
             <div className="text-xs font-semibold uppercase tracking-wider text-charcoal-muted">
               Topics you naturally gravitate toward
             </div>
-            <div className="mt-2 flex flex-wrap gap-1.5">
+            <div role="group" aria-label="Topics you naturally gravitate toward" className="mt-2 flex flex-wrap gap-1.5">
               {ALL_INTERESTS.map((tag) => {
                 const active = interests.includes(tag);
                 return (
                   <button
                     key={tag}
                     type="button"
+                    aria-pressed={active}
                     onClick={() =>
                       setInterests((p) => (p.includes(tag) ? p.filter((x) => x !== tag) : [...p, tag]))
                     }
@@ -154,10 +155,11 @@ export const DiscoverPage: React.FC = () => {
 
           <div className="grid gap-3 sm:grid-cols-2 lg:col-span-6">
             <div>
-              <label className="text-xs font-semibold uppercase tracking-wider text-charcoal-muted">
+              <label htmlFor="discover-work-style" className="text-xs font-semibold uppercase tracking-wider text-charcoal-muted">
                 Preferred Work Style
               </label>
               <select
+                id="discover-work-style"
                 value={workStyle}
                 onChange={(e) => setWorkStyle(e.target.value)}
                 className="mt-1 w-full rounded-lg border border-ivory-border bg-white px-3 py-2 text-xs font-medium"
@@ -171,16 +173,16 @@ export const DiscoverPage: React.FC = () => {
 
             <div className="grid grid-cols-3 gap-2">
               <div>
-                <label className="text-[11px] font-semibold text-charcoal-muted">Math ({mathComfort}/5)</label>
-                <input type="range" min={1} max={5} value={mathComfort} onChange={(e) => setMathComfort(Number(e.target.value))} className="mt-2 w-full accent-[#123C3A]" />
+                <label htmlFor="discover-math" className="text-[11px] font-semibold text-charcoal-muted">Math ({mathComfort}/5)</label>
+                <input id="discover-math" type="range" min={1} max={5} value={mathComfort} onChange={(e) => setMathComfort(Number(e.target.value))} className="mt-2 w-full accent-[#123C3A]" />
               </div>
               <div>
-                <label className="text-[11px] font-semibold text-charcoal-muted">Code ({codingComfort}/5)</label>
-                <input type="range" min={1} max={5} value={codingComfort} onChange={(e) => setCodingComfort(Number(e.target.value))} className="mt-2 w-full accent-[#123C3A]" />
+                <label htmlFor="discover-code" className="text-[11px] font-semibold text-charcoal-muted">Code ({codingComfort}/5)</label>
+                <input id="discover-code" type="range" min={1} max={5} value={codingComfort} onChange={(e) => setCodingComfort(Number(e.target.value))} className="mt-2 w-full accent-[#123C3A]" />
               </div>
               <div>
-                <label className="text-[11px] font-semibold text-charcoal-muted">Design ({designComfort}/5)</label>
-                <input type="range" min={1} max={5} value={designComfort} onChange={(e) => setDesignComfort(Number(e.target.value))} className="mt-2 w-full accent-[#123C3A]" />
+                <label htmlFor="discover-design" className="text-[11px] font-semibold text-charcoal-muted">Design ({designComfort}/5)</label>
+                <input id="discover-design" type="range" min={1} max={5} value={designComfort} onChange={(e) => setDesignComfort(Number(e.target.value))} className="mt-2 w-full accent-[#123C3A]" />
               </div>
             </div>
           </div>
@@ -300,9 +302,9 @@ export const DiscoverPage: React.FC = () => {
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-ivory-border text-charcoal-muted">
-                  <th className="py-2 pr-4">Dimension</th>
-                  <th className="py-2 pr-4 font-serif text-sm text-charcoal">{comparedRoles[0].title}</th>
-                  <th className="py-2 font-serif text-sm text-charcoal">{comparedRoles[1].title}</th>
+                  <th scope="col" className="py-2 pr-4">Dimension</th>
+                  <th scope="col" className="py-2 pr-4 font-serif text-sm text-charcoal">{comparedRoles[0].title}</th>
+                  <th scope="col" className="py-2 font-serif text-sm text-charcoal">{comparedRoles[1].title}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-ivory-border">

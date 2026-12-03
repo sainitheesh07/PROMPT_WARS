@@ -1,12 +1,15 @@
 import os
+import secrets
 from dotenv import load_dotenv
 
 load_dotenv()
 
 
 class Settings:
+    """Application settings loaded from environment variables."""
+
     APP_ENV = os.getenv("APP_ENV", "development")
-    SECRET_KEY = os.getenv("SECRET_KEY", "careeros-hackathon-dev-secret-key-2026")
+    SECRET_KEY = os.getenv("SECRET_KEY", "").strip() or secrets.token_hex(32)
     DATABASE_URL = os.getenv("DATABASE_URL", "")
     SQLITE_PATH = os.getenv(
         "SQLITE_PATH",

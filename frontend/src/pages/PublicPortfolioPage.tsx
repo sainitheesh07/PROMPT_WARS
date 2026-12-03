@@ -46,7 +46,7 @@ export const PublicPortfolioPage: React.FC = () => {
               </div>
               <h1 className="mt-2 font-serif text-4xl font-semibold">{data.user.full_name}</h1>
               <p className="mt-1 text-base text-ivory/85">{data.profile.headline}</p>
-              <p className="mt-1 text-xs text-ivory/70">
+              <p className="mt-1 text-xs text-ivory/80">
                 {data.profile.degree} · {data.profile.college} · Sem {data.profile.semester} · CGPA {data.profile.cgpa}
               </p>
             </div>
@@ -55,7 +55,7 @@ export const PublicPortfolioPage: React.FC = () => {
                 <div className="font-mono text-3xl font-bold text-marigold">
                   {data.career_pulse_score.toFixed(1)}
                 </div>
-                <div className="text-[10px] uppercase tracking-wider text-ivory/70">Career Pulse</div>
+                <div className="text-[10px] uppercase tracking-wider text-ivory/80">Career Pulse</div>
               </div>
               <div className="rounded-xl bg-ivory-paper p-2">
                 <QRCodeSVG value={window.location.href} size={64} fgColor="#123C3A" bgColor="#FAF7F2" />

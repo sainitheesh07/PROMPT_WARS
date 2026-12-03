@@ -43,36 +43,43 @@ def update_profile(payload: ProfileUpdate, current_user=Depends(get_current_user
         if payload.full_name is not None:
             db.execute("UPDATE users SET full_name = ? WHERE id = ?", (payload.full_name.strip(), uid))
 
-        fields = []
-        values = []
-        mapping = {
-            "college": payload.college,
-            "degree": payload.degree,
-            "semester": payload.semester,
-            "graduation_year": payload.graduation_year,
-            "cgpa": payload.cgpa,
-            "bio": payload.bio,
-            "headline": payload.headline,
-            "target_role_id": payload.target_role_id,
-            "target_timeline_weeks": payload.target_timeline_weeks,
-            "hours_per_week": payload.hours_per_week,
-            "daily_learning_goal_mins": payload.daily_learning_goal_mins,
-            "github_url": payload.github_url,
-            "linkedin_url": payload.linkedin_url,
-        }
-        for col, val in mapping.items():
-            if val is not None:
-                fields.append("%s = ?" % col)
-                values.append(val)
-        if payload.interests is not None:
-            fields.append("interests_json = ?")
-            values.append(json.dumps(payload.interests))
-
-        if fields:
-            fields.append("updated_at = ?")
-            values.append(now)
-            values.append(uid)
-            db.execute("UPDATE student_profiles SET %s WHERE user_id = ?" % ", ".join(fields), tuple(values))
+        db.execute(
+            """UPDATE student_profiles
+               SET college = COALESCE(?, college),
+                   degree = COALESCE(?, degree),
+                   semester = COALESCE(?, semester),
+                   graduation_year = COALESCE(?, graduation_year),
+                   cgpa = COALESCE(?, cgpa),
+                   bio = COALESCE(?, bio),
+                   headline = COALESCE(?, headline),
+                   target_role_id = COALESCE(?, target_role_id),
+                   target_timeline_weeks = COALESCE(?, target_timeline_weeks),
+                   hours_per_week = COALESCE(?, hours_per_week),
+                   daily_learning_goal_mins = COALESCE(?, daily_learning_goal_mins),
+                   github_url = COALESCE(?, github_url),
+                   linkedin_url = COALESCE(?, linkedin_url),
+                   interests_json = COALESCE(?, interests_json),
+                   updated_at = ?
+               WHERE user_id = ?""",
+            (
+                payload.college,
+                payload.degree,
+                payload.semester,
+                payload.graduation_year,
+                payload.cgpa,
+                payload.bio,
+                payload.headline,
+                payload.target_role_id,
+                payload.target_timeline_weeks,
+                payload.hours_per_week,
+                payload.daily_learning_goal_mins,
+                payload.github_url,
+                payload.linkedin_url,
+                json.dumps(payload.interests) if payload.interests is not None else None,
+                now,
+                uid,
+            ),
+        )
 
         ctx = load_student_context(db, uid)
         return {"user": ctx["user"], "profile": ctx["profile"], "career_pulse": compute_career_pulse(ctx)}
