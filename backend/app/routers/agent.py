@@ -20,6 +20,7 @@ router = APIRouter(prefix="/api", tags=["AI Career Agent & Analytics"])
 
 @router.get("/dashboard/pulse")
 def get_dashboard_pulse(current_user=Depends(get_current_user)):
+    """Return the student's live Career Pulse, stats, recent activity, and AI status."""
     with get_db() as db:
         ctx = load_student_context(db, current_user["id"])
         pulse = compute_career_pulse(ctx)
@@ -54,6 +55,7 @@ def get_dashboard_pulse(current_user=Depends(get_current_user)):
 
 @router.get("/analytics/overview")
 def get_analytics_overview(current_user=Depends(get_current_user)):
+    """Return readiness trend, category averages, skill gaps, and quiz telemetry."""
     with get_db() as db:
         ctx = load_student_context(db, current_user["id"])
         pulse = compute_career_pulse(ctx)
@@ -106,6 +108,7 @@ def get_analytics_overview(current_user=Depends(get_current_user)):
 
 @router.post("/analytics/simulate")
 def simulate_career_trajectory(payload: CareerSimulationInput, current_user=Depends(get_current_user)):
+    """Project 6-month Career Pulse trajectory and opportunity unlocks."""
     with get_db() as db:
         ctx = load_student_context(db, current_user["id"])
         return simulate_six_month_career(
@@ -119,6 +122,7 @@ def simulate_career_trajectory(payload: CareerSimulationInput, current_user=Depe
 
 @router.get("/analytics/unlock-graph")
 def get_unlock_graph(current_user=Depends(get_current_user)):
+    """Build the skill-to-project-to-opportunity dependency unlock graph."""
     with get_db() as db:
         ctx = load_student_context(db, current_user["id"])
         return build_unlock_graph(ctx)
@@ -126,6 +130,7 @@ def get_unlock_graph(current_user=Depends(get_current_user)):
 
 @router.get("/agent/history")
 def get_agent_history(current_user=Depends(get_current_user)):
+    """Fetch persisted AI Career Agent chat history and active provider status."""
     with get_db() as db:
         rows = db.execute(
             "SELECT * FROM agent_messages WHERE user_id = ? ORDER BY created_at ASC",
@@ -141,6 +146,7 @@ def get_agent_history(current_user=Depends(get_current_user)):
 
 @router.post("/agent/chat")
 def chat_with_agent(payload: AgentChatInput, current_user=Depends(get_current_user)):
+    """Persist user message, generate context-grounded AI reply, and return actions."""
     uid = current_user["id"]
     now = utc_now()
     with get_db() as db:
@@ -172,6 +178,7 @@ def chat_with_agent(payload: AgentChatInput, current_user=Depends(get_current_us
 
 @router.delete("/agent/clear")
 def clear_agent_history(current_user=Depends(get_current_user)):
+    """Delete persisted AI Career Agent messages for the current student."""
     with get_db() as db:
         db.execute("DELETE FROM agent_messages WHERE user_id = ?", (current_user["id"],))
         return {"ok": True}
@@ -179,6 +186,7 @@ def clear_agent_history(current_user=Depends(get_current_user)):
 
 @router.get("/system/status")
 def system_status():
+    """Return active AI provider status and application environment metadata."""
     return {
         "service": "CareerOS API",
         "version": "1.0.0",

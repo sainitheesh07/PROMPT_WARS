@@ -19,6 +19,7 @@ router = APIRouter(prefix="/api/roadmap", tags=["Personalized Roadmap"])
 
 @router.get("")
 def get_roadmap(current_user=Depends(get_current_user)):
+    """Return the student's active roadmap milestones and completion metrics."""
     with get_db() as db:
         ctx = load_student_context(db, current_user["id"])
         role_id = ctx["profile"].get("target_role_id") or "backend-distributed"
@@ -36,6 +37,7 @@ def get_roadmap(current_user=Depends(get_current_user)):
 
 @router.post("/generate")
 def regenerate_roadmap(current_user=Depends(get_current_user)):
+    """Adapt pending roadmap milestones to the student's current skill gaps."""
     uid = current_user["id"]
     with get_db() as db:
         ctx = load_student_context(db, uid)
@@ -57,6 +59,7 @@ def regenerate_roadmap(current_user=Depends(get_current_user)):
 
 @router.post("/milestones")
 def add_milestone(payload: RoadmapMilestoneCreate, current_user=Depends(get_current_user)):
+    """Create a custom roadmap milestone for the current student."""
     uid = current_user["id"]
     with get_db() as db:
         ctx = load_student_context(db, uid)
@@ -79,6 +82,7 @@ def add_milestone(payload: RoadmapMilestoneCreate, current_user=Depends(get_curr
 
 @router.patch("/milestones/{milestone_id}")
 def update_milestone(milestone_id: str, payload: RoadmapMilestoneUpdate, current_user=Depends(get_current_user)):
+    """Update milestone status and boost linked skills upon completion."""
     uid = current_user["id"]
     now = utc_now()
     with get_db() as db:
@@ -126,6 +130,7 @@ def update_milestone(milestone_id: str, payload: RoadmapMilestoneUpdate, current
 
 @router.delete("/milestones/{milestone_id}")
 def delete_milestone(milestone_id: str, current_user=Depends(get_current_user)):
+    """Delete an owned roadmap milestone."""
     uid = current_user["id"]
     with get_db() as db:
         db.execute("DELETE FROM roadmap_milestones WHERE id = ? AND user_id = ?", (milestone_id, uid))

@@ -26,6 +26,7 @@ class AIProviderService:
         }
 
     def get_status(self) -> Dict[str, Any]:
+        """Return active AI provider configuration and fallback metadata."""
         provider = settings.AI_PROVIDER
         if provider == "gemini" and settings.GEMINI_API_KEY:
             return {
@@ -48,6 +49,7 @@ class AIProviderService:
         )["status"]
 
     def generate_text(self, system_prompt: str, user_prompt: str, temperature: float = 0.4) -> Dict[str, Any]:
+        """Generate completion text from the configured LLM provider with fallback."""
         status = self.get_status()
         if status["provider"] == "gemini":
             try:
@@ -79,9 +81,9 @@ class AIProviderService:
                 return self._fallback_response(
                     "Gemini API returned HTTP %s; fell back to contextual engine." % resp.status_code
                 )
-            except Exception as exc:
+            except (requests.RequestException, KeyError, ValueError):
                 return self._fallback_response(
-                    "Gemini API unreachable (%s); fell back to contextual engine." % str(exc)[:80]
+                    "Gemini API unreachable; fell back to contextual engine."
                 )
 
         if status["provider"] == "openai":
@@ -108,9 +110,9 @@ class AIProviderService:
                 return self._fallback_response(
                     "OpenAI API returned HTTP %s; fell back to contextual engine." % resp.status_code
                 )
-            except Exception as exc:
+            except (requests.RequestException, KeyError, ValueError):
                 return self._fallback_response(
-                    "OpenAI API unreachable (%s); fell back to contextual engine." % str(exc)[:80]
+                    "OpenAI API unreachable; fell back to contextual engine."
                 )
 
         return {"ok": False, "text": "", "status": status}

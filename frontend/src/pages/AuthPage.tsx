@@ -29,8 +29,8 @@ export const AuthPage: React.FC = () => {
         await login(email, password);
         navigate("/dashboard");
       }
-    } catch (err: any) {
-      setError(err.message || "Authentication failed");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Authentication failed");
     } finally {
       setSubmitting(false);
     }
@@ -42,8 +42,8 @@ export const AuthPage: React.FC = () => {
     try {
       await demoLogin();
       navigate("/dashboard");
-    } catch (err: any) {
-      setError(err.message || "Could not start demo session");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Could not start demo session");
     } finally {
       setSubmitting(false);
     }

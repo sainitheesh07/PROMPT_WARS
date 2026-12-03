@@ -20,6 +20,7 @@ router = APIRouter(prefix="/api/discovery", tags=["Career Discovery"])
 
 @router.get("/roles")
 def list_roles(current_user=Depends(get_current_user)):
+    """Return all engineering roles ranked for the current student."""
     with get_db() as db:
         ctx = load_student_context(db, current_user["id"])
         answers = ctx["profile"].get("career_personality") or {"interests": ctx["profile"].get("interests", [])}
@@ -37,6 +38,7 @@ def list_roles(current_user=Depends(get_current_user)):
 
 @router.post("/assess")
 def run_assessment(payload: DiscoveryAssessmentInput, current_user=Depends(get_current_user)):
+    """Persist career discovery diagnostic inputs and recompute role rankings."""
     uid = current_user["id"]
     now = utc_now()
     answers = payload.dict()
@@ -56,6 +58,7 @@ def run_assessment(payload: DiscoveryAssessmentInput, current_user=Depends(get_c
 
 @router.post("/select-role")
 def select_target_role(payload: SelectTargetRoleInput, current_user=Depends(get_current_user)):
+    """Set the student's target role and optionally regenerate their roadmap."""
     if payload.role_id not in ROLE_BY_ID:
         raise HTTPException(status_code=404, detail="Career role not found.")
     uid = current_user["id"]

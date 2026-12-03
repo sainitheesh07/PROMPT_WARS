@@ -23,7 +23,13 @@ export const RoadmapPage: React.FC = () => {
   const [newSkill, setNewSkill] = useState("System Design & Caching");
 
   const loadRoadmap = async () => {
-    const res = await apiRequest("/api/roadmap");
+    const res = await apiRequest<{
+      milestones: RoadmapMilestone[];
+      role?: { title: string };
+      completion_pct: number;
+      timeline_weeks: number;
+      hours_per_week: number;
+    }>("/api/roadmap");
     setMilestones(res.milestones);
     setRoleTitle(res.role?.title || "Target Track");
     setCompletionPct(res.completion_pct);
@@ -37,7 +43,7 @@ export const RoadmapPage: React.FC = () => {
 
   const cycleStatus = async (m: RoadmapMilestone) => {
     const next = m.status === "completed" ? "pending" : m.status === "pending" ? "in_progress" : "completed";
-    const res = await apiRequest(`/api/roadmap/milestones/${m.id}`, {
+    const res = await apiRequest<{ milestones: RoadmapMilestone[] }>(`/api/roadmap/milestones/${m.id}`, {
       method: "PATCH",
       body: JSON.stringify({ status: next }),
     });
@@ -50,7 +56,7 @@ export const RoadmapPage: React.FC = () => {
   const regenerate = async () => {
     setRegenerating(true);
     try {
-      const res = await apiRequest("/api/roadmap/generate", { method: "POST" });
+      const res = await apiRequest<{ milestones: RoadmapMilestone[] }>("/api/roadmap/generate", { method: "POST" });
       setMilestones(res.milestones);
       await refreshSession();
     } finally {
@@ -60,7 +66,7 @@ export const RoadmapPage: React.FC = () => {
 
   const addCustom = async (e: React.FormEvent) => {
     e.preventDefault();
-    const res = await apiRequest("/api/roadmap/milestones", {
+    const res = await apiRequest<{ milestones: RoadmapMilestone[] }>("/api/roadmap/milestones", {
       method: "POST",
       body: JSON.stringify({
         title: newTitle,

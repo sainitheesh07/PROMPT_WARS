@@ -5,7 +5,7 @@ import { Layout } from "../components/ui/Layout";
 import { Badge } from "../components/ui/Badge";
 import { apiRequest } from "../lib/api";
 import { useAuth } from "../context/AuthContext";
-import { AIStatus, AgentMessage } from "../types/careeros";
+import { AIStatus, AgentAction, AgentMessage } from "../types/careeros";
 
 const QUICK_PROMPTS = [
   "What should I learn next?",
@@ -26,7 +26,7 @@ export const AgentPage: React.FC = () => {
   const [actionToast, setActionToast] = useState("");
 
   const loadHistory = async () => {
-    const res = await apiRequest("/api/agent/history");
+    const res = await apiRequest<{ messages: AgentMessage[]; ai_status: AIStatus }>("/api/agent/history");
     setMessages(res.messages);
     setAiStatus(res.ai_status);
   };
@@ -47,7 +47,7 @@ export const AgentPage: React.FC = () => {
     setMessages((prev) => [...prev, optimistic]);
     setInput("");
     try {
-      const res = await apiRequest("/api/agent/chat", {
+      const res = await apiRequest<{ reply: AgentMessage; provider_status: AIStatus }>("/api/agent/chat", {
         method: "POST",
         body: JSON.stringify({ message: text }),
       });
@@ -58,7 +58,7 @@ export const AgentPage: React.FC = () => {
     }
   };
 
-  const executeAction = async (act: any) => {
+  const executeAction = async (act: AgentAction) => {
     if (act.type === "navigate" && act.route) {
       navigate(act.route);
       return;

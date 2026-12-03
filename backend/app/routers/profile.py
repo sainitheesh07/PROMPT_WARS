@@ -23,6 +23,7 @@ portfolio_router = APIRouter(prefix="/api/portfolio", tags=["Public Portfolio"])
 
 @router.get("")
 def get_full_profile(current_user=Depends(get_current_user)):
+    """Return the authenticated student's profile, skills, projects, and Career Pulse."""
     with get_db() as db:
         ctx = load_student_context(db, current_user["id"])
         pulse = compute_career_pulse(ctx)
@@ -38,6 +39,7 @@ def get_full_profile(current_user=Depends(get_current_user)):
 
 @router.put("")
 def update_profile(payload: ProfileUpdate, current_user=Depends(get_current_user)):
+    """Update profile metadata, cadence settings, and social links."""
     uid = current_user["id"]
     now = utc_now()
     with get_db() as db:
@@ -88,6 +90,7 @@ def update_profile(payload: ProfileUpdate, current_user=Depends(get_current_user
 
 @router.post("/onboarding")
 def complete_onboarding(payload: OnboardingPayload, current_user=Depends(get_current_user)):
+    """Save initial student academic baseline, skills, and generate starter roadmap."""
     uid = current_user["id"]
     now = utc_now()
     with get_db() as db:
@@ -155,6 +158,7 @@ def complete_onboarding(payload: OnboardingPayload, current_user=Depends(get_cur
 
 @router.post("/skills")
 def upsert_skill(payload: SkillUpsert, current_user=Depends(get_current_user)):
+    """Create or update a skill proficiency entry for the current student."""
     uid = current_user["id"]
     now = utc_now()
     with get_db() as db:
@@ -178,6 +182,7 @@ def upsert_skill(payload: SkillUpsert, current_user=Depends(get_current_user)):
 
 @router.delete("/skills/{skill_id}")
 def delete_skill(skill_id: str, current_user=Depends(get_current_user)):
+    """Remove an owned skill from the student's inventory."""
     uid = current_user["id"]
     with get_db() as db:
         db.execute("DELETE FROM user_skills WHERE id = ? AND user_id = ?", (skill_id, uid))
@@ -187,6 +192,7 @@ def delete_skill(skill_id: str, current_user=Depends(get_current_user)):
 
 @router.get("/identity-audit")
 def identity_audit(current_user=Depends(get_current_user)):
+    """Audit LinkedIn and GitHub completeness with actionable recommendations."""
     with get_db() as db:
         ctx = load_student_context(db, current_user["id"])
         profile = ctx["profile"]
@@ -233,6 +239,7 @@ def identity_audit(current_user=Depends(get_current_user)):
 
 @router.post("/summary-generate")
 def generate_professional_summary(current_user=Depends(get_current_user)):
+    """Generate an executive professional summary grounded in verified builds."""
     uid = current_user["id"]
     with get_db() as db:
         ctx = load_student_context(db, uid)
@@ -287,6 +294,7 @@ def generate_professional_summary(current_user=Depends(get_current_user)):
 
 @router.post("/jd-match")
 def jd_match(payload: ResumeMatchInput, current_user=Depends(get_current_user)):
+    """Score keyword and skill alignment between the student's profile and a JD."""
     with get_db() as db:
         ctx = load_student_context(db, current_user["id"])
         return match_resume_to_jd(ctx, payload.job_description)
@@ -294,6 +302,7 @@ def jd_match(payload: ResumeMatchInput, current_user=Depends(get_current_user)):
 
 @portfolio_router.get("/{username}")
 def get_public_portfolio(username: str):
+    """Return a student's public Living Portfolio, verified badges, and featured builds."""
     with get_db() as db:
         user = db.execute("SELECT id, username, full_name, created_at FROM users WHERE username = ?", (username,)).fetchone()
         if not user:

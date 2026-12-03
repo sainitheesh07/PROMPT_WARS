@@ -20,6 +20,7 @@ router = APIRouter(prefix="/api/projects", tags=["Projects & Showcase"])
 
 @router.get("")
 def list_projects(current_user=Depends(get_current_user)):
+    """Return all projects in the current student's workspace."""
     with get_db() as db:
         ctx = load_student_context(db, current_user["id"])
         return {"projects": ctx["projects"]}
@@ -27,6 +28,7 @@ def list_projects(current_user=Depends(get_current_user)):
 
 @router.get("/recommendations")
 def project_recommendations(current_user=Depends(get_current_user)):
+    """Return role-aligned project blueprints tailored to the student's target role."""
     with get_db() as db:
         ctx = load_student_context(db, current_user["id"])
         role_id = ctx["profile"].get("target_role_id") or "backend-distributed"
@@ -46,6 +48,7 @@ def project_recommendations(current_user=Depends(get_current_user)):
 
 @router.post("")
 def create_project(payload: ProjectCreate, current_user=Depends(get_current_user)):
+    """Create a new Proof-of-Work project build and log activity."""
     uid = current_user["id"]
     now = utc_now()
     pid = str(uuid.uuid4())
@@ -79,6 +82,7 @@ def create_project(payload: ProjectCreate, current_user=Depends(get_current_user
 
 @router.patch("/{project_id}")
 def update_project(project_id: str, payload: ProjectUpdate, current_user=Depends(get_current_user)):
+    """Update fields, milestones, or GitHub URL on an owned project."""
     uid = current_user["id"]
     now = utc_now()
     with get_db() as db:
@@ -117,11 +121,13 @@ def update_project(project_id: str, payload: ProjectUpdate, current_user=Depends
 
 @router.post("/verify-github")
 def verify_github_repo(payload: GitHubVerifyInput, current_user=Depends(get_current_user)):
+    """Inspect a public GitHub URL for live engineering signals."""
     return inspect_github_repository(payload.github_url)
 
 
 @router.post("/{project_id}/evaluate")
 def evaluate_project(project_id: str, current_user=Depends(get_current_user)):
+    """Evaluate an owned project against the role rubric and award verified badges."""
     uid = current_user["id"]
     now = utc_now()
     with get_db() as db:
@@ -197,6 +203,7 @@ def evaluate_project(project_id: str, current_user=Depends(get_current_user)):
 
 @router.delete("/{project_id}")
 def delete_project(project_id: str, current_user=Depends(get_current_user)):
+    """Delete an owned project from the workspace."""
     uid = current_user["id"]
     with get_db() as db:
         db.execute("DELETE FROM projects WHERE id = ? AND user_id = ?", (project_id, uid))

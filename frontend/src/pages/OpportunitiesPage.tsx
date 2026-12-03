@@ -29,7 +29,9 @@ export const OpportunitiesPage: React.FC = () => {
     const params = new URLSearchParams();
     if (category !== "All") params.set("category", category);
     if (eligibleOnly) params.set("eligible_only", "true");
-    const res = await apiRequest(`/api/opportunities?${params.toString()}`);
+    const res = await apiRequest<{ opportunities: OpportunityItem[] }>(
+      `/api/opportunities?${params.toString()}`
+    );
     setItems(res.opportunities);
   };
 
@@ -47,7 +49,7 @@ export const OpportunitiesPage: React.FC = () => {
   };
 
   const generatePitch = async (oppId: string) => {
-    const res = await apiRequest(`/api/opportunities/${oppId}/pitch`, { method: "POST" });
+    const res = await apiRequest<{ pitch: string }>(`/api/opportunities/${oppId}/pitch`, { method: "POST" });
     setPitchById((prev) => ({ ...prev, [oppId]: res.pitch }));
   };
 

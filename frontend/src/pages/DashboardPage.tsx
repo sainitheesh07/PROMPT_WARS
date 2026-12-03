@@ -15,23 +15,16 @@ import {
 import { Layout } from "../components/ui/Layout";
 import { Badge } from "../components/ui/Badge";
 import { apiRequest } from "../lib/api";
-import { AIStatus, CareerPulse } from "../types/careeros";
+import { DashboardPulseResponse } from "../types/careeros";
 
 export const DashboardPage: React.FC = () => {
   const navigate = useNavigate();
-  const [data, setData] = useState<{
-    user: any;
-    profile: any;
-    career_pulse: CareerPulse;
-    stats: any;
-    recent_activity: any[];
-    ai_status: AIStatus;
-  } | null>(null);
+  const [data, setData] = useState<DashboardPulseResponse | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const controller = new AbortController();
-    apiRequest("/api/dashboard/pulse", { signal: controller.signal })
+    apiRequest<DashboardPulseResponse>("/api/dashboard/pulse", { signal: controller.signal })
       .then(setData)
       .catch(() => {})
       .finally(() => setLoading(false));

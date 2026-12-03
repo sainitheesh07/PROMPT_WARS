@@ -11,17 +11,18 @@ import {
 } from "recharts";
 import { Sliders, Sparkles } from "lucide-react";
 import { apiRequest } from "../lib/api";
+import { CareerSimulationResponse } from "../types/careeros";
 import { Badge } from "./ui/Badge";
 
 export const CareerSimulator: React.FC = () => {
   const [hoursPerWeek, setHoursPerWeek] = useState(14);
   const [extraProjects, setExtraProjects] = useState(2);
   const [extraQuizzes, setExtraQuizzes] = useState(3);
-  const [sim, setSim] = useState<any>(null);
+  const [sim, setSim] = useState<CareerSimulationResponse | null>(null);
 
   useEffect(() => {
     const timer = setTimeout(() => {
-      apiRequest("/api/analytics/simulate", {
+      apiRequest<CareerSimulationResponse>("/api/analytics/simulate", {
         method: "POST",
         body: JSON.stringify({
           hours_per_week: hoursPerWeek,
@@ -144,7 +145,7 @@ export const CareerSimulator: React.FC = () => {
 
           {sim && (
             <div className="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-              {sim.opportunity_unlocks.slice(0, 3).map((u: any) => (
+              {sim.opportunity_unlocks.slice(0, 3).map((u) => (
                 <div key={u.id} className="rounded-lg border border-ivory-border bg-white p-3 text-xs">
                   <div className="flex items-center justify-between gap-1">
                     <span className="truncate font-semibold">{u.title}</span>

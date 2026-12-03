@@ -7,6 +7,7 @@ from app.services.scoring_engine import compute_career_pulse, load_student_conte
 
 
 def ensure_demo_user(db) -> str:
+    """Return the demo user ID, seeding the demo workspace if missing."""
     existing = db.execute("SELECT id FROM users WHERE email = ?", ("aarav.demo@careeros.dev",)).fetchone()
     if existing:
         return existing["id"]
@@ -14,6 +15,7 @@ def ensure_demo_user(db) -> str:
 
 
 def seed_demo_user(db) -> str:
+    """Create or reset the pre-populated demo student persona and workspace."""
     # Delete existing demo user if resetting
     existing = db.execute("SELECT id FROM users WHERE email = ?", ("aarav.demo@careeros.dev",)).fetchone()
     if existing:

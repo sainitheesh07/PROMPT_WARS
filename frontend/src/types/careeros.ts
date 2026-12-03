@@ -179,17 +179,27 @@ export interface OpportunityItem {
   };
 }
 
+export interface AgentAction {
+  label: string;
+  type: "navigate" | "add_milestone";
+  route?: string;
+  payload?: {
+    title: string;
+    description: string;
+    phase: string;
+    week_number: number;
+    milestone_type?: string;
+    skills_gained?: string[];
+    estimated_hours?: number;
+  };
+}
+
 export interface AgentMessage {
   id: string;
   role: "user" | "assistant";
   content: string;
   metadata?: {
-    suggested_actions?: Array<{
-      label: string;
-      type: "navigate" | "add_milestone";
-      route?: string;
-      payload?: any;
-    }>;
+    suggested_actions?: AgentAction[];
   };
   created_at: string;
 }
@@ -200,4 +210,167 @@ export interface AIStatus {
   mode: string;
   label: string;
   fallback_reason?: string | null;
+}
+
+export interface ActivityEvent {
+  id: string;
+  event_type: string;
+  title: string;
+  delta_score: number;
+  pulse_snapshot: number;
+  created_at: string;
+}
+
+export interface DashboardPulseResponse {
+  user: User;
+  profile: StudentProfile;
+  career_pulse: CareerPulse;
+  stats: {
+    milestones_completed: number;
+    milestones_total: number;
+    projects_count: number;
+    verified_projects: number;
+    verified_skills: number;
+    total_skills: number;
+    bookmarks_count: number;
+    streak_days: number;
+  };
+  recent_activity: ActivityEvent[];
+  ai_status: AIStatus;
+}
+
+export interface QuizAttempt {
+  id: string;
+  topic: string;
+  skill_name: string;
+  score: number;
+  total_questions: number;
+  passed: number;
+  created_at: string;
+}
+
+export interface AnalyticsOverviewResponse {
+  career_pulse: CareerPulse;
+  readiness_trend: { date: string; label: string; score: number }[];
+  category_breakdown: { category: string; avg_proficiency: number }[];
+  skill_gaps: SkillGap[];
+  learning_minutes: number;
+  quiz_attempts: QuizAttempt[];
+  milestones_by_status: { completed: number; in_progress: number; pending: number };
+}
+
+export interface CareerSimulationResponse {
+  starting_pulse: number;
+  six_month_simulated: number;
+  pulse_delta_6m: number;
+  crosses_80_week: number | null;
+  timeline: { week: string; baseline_pulse: number; simulated_pulse: number }[];
+  opportunity_unlocks: {
+    id: string;
+    title: string;
+    current_match: number;
+    unlock_week: number;
+    status: string;
+  }[];
+}
+
+export interface ProfileResponse {
+  user: User;
+  profile: StudentProfile;
+  skills: UserSkill[];
+  projects: ProjectItem[];
+  career_pulse: CareerPulse;
+}
+
+export interface IdentityAuditResponse {
+  linkedin_suggestions: string[];
+  github_evaluation: { recommendations: string[] };
+}
+
+export interface JDMatchResponse {
+  match_score: number;
+  matched_keywords: string[];
+  missing_keywords: string[];
+  suggestions: string[];
+}
+
+export interface PublicPortfolioResponse {
+  user: User;
+  profile: StudentProfile;
+  skills: UserSkill[];
+  projects: ProjectItem[];
+  verified_badges: string[];
+  career_pulse_score: number;
+}
+
+export interface ProjectBlueprint {
+  title: string;
+  tagline: string;
+  description: string;
+  difficulty: string;
+  tech_stack: string[];
+  milestones: string[];
+  already_started?: boolean;
+}
+
+export interface GitHubInspectionResult {
+  verified: boolean;
+  source: string;
+  full_name?: string;
+  stars?: number;
+  languages?: string[];
+  signals?: { has_readme?: boolean; has_tests?: boolean; has_docker?: boolean };
+  reason?: string;
+}
+
+export interface SkillQuizQuestion {
+  q: string;
+  options: string[];
+}
+
+export interface SkillQuiz {
+  topic: string;
+  skill_name: string;
+  question_count: number;
+  questions: SkillQuizQuestion[];
+}
+
+export interface QuizSubmitResult {
+  score: number;
+  total: number;
+  passed: boolean;
+  review: { is_correct: boolean; explanation: string }[];
+  career_pulse: CareerPulse;
+}
+
+export interface InterviewQuestion {
+  id: string;
+  type: string;
+  question: string;
+  focus_area: string;
+  project_id?: string;
+  project_title?: string;
+}
+
+export interface InterviewPrepResponse {
+  project_questions: InterviewQuestion[];
+  role_questions: InterviewQuestion[];
+  behavioral_questions: InterviewQuestion[];
+}
+
+export interface InterviewSessionItem {
+  id: string;
+  context_type: string;
+  final_score: number;
+  verdict: string;
+  created_at: string;
+}
+
+export interface InterviewFinalReport {
+  final_score: number;
+  verdict: string;
+  feedback: {
+    strengths: string[];
+    improvements: string[];
+  };
 }

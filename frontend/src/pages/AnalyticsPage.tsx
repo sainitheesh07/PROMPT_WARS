@@ -15,13 +15,14 @@ import { Badge } from "../components/ui/Badge";
 import { CareerSimulator } from "../components/CareerSimulator";
 import { UnlockMap } from "../components/UnlockMap";
 import { apiRequest } from "../lib/api";
+import { AnalyticsOverviewResponse } from "../types/careeros";
 
 export const AnalyticsPage: React.FC = () => {
-  const [data, setData] = useState<any>(null);
+  const [data, setData] = useState<AnalyticsOverviewResponse | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
-    apiRequest("/api/analytics/overview", { signal: controller.signal })
+    apiRequest<AnalyticsOverviewResponse>("/api/analytics/overview", { signal: controller.signal })
       .then(setData)
       .catch(() => {});
     return () => controller.abort();
@@ -131,7 +132,7 @@ export const AnalyticsPage: React.FC = () => {
           </ResponsiveContainer>
         </div>
         <div className="mt-4 flex flex-wrap gap-2">
-          {data.quiz_attempts.map((q: any) => (
+          {data.quiz_attempts.map((q) => (
             <Badge key={q.id} variant={q.passed ? "sage" : "vermilion"}>
               Quiz: {q.topic} ({q.score}/{q.total_questions})
             </Badge>
@@ -147,7 +148,7 @@ export const AnalyticsPage: React.FC = () => {
             </tr>
           </thead>
           <tbody>
-            {data.skill_gaps.map((g: any) => (
+            {data.skill_gaps.map((g) => (
               <tr key={g.skill_name}>
                 <td>{g.skill_name}</td>
                 <td>{g.current}%</td>

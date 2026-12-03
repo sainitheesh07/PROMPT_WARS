@@ -31,6 +31,7 @@ def list_opportunities(
     eligible_only: bool = False,
     current_user=Depends(get_current_user),
 ):
+    """List opportunities and benchmark internships scored by student eligibility."""
     with get_db() as db:
         ctx = load_student_context(db, current_user["id"])
         bookmark_map = {b["opportunity_id"]: b for b in ctx["bookmarks"]}
@@ -58,6 +59,7 @@ def list_opportunities(
 
 @router.post("/opportunities/bookmark")
 def bookmark_opportunity(payload: OpportunityBookmarkInput, current_user=Depends(get_current_user)):
+    """Save or update application pipeline status for an opportunity."""
     opp = next((o for o in OPPORTUNITIES_CATALOG if o["id"] == payload.opportunity_id), None)
     if not opp:
         raise HTTPException(status_code=404, detail="Opportunity not found.")
@@ -90,6 +92,7 @@ def bookmark_opportunity(payload: OpportunityBookmarkInput, current_user=Depends
 
 @router.post("/opportunities/{opportunity_id}/pitch")
 def create_opportunity_pitch(opportunity_id: str, current_user=Depends(get_current_user)):
+    """Generate a tailored application pitch for the selected opportunity."""
     opp = next((o for o in OPPORTUNITIES_CATALOG if o["id"] == opportunity_id), None)
     if not opp:
         raise HTTPException(status_code=404, detail="Opportunity not found.")
@@ -110,6 +113,7 @@ def create_opportunity_pitch(opportunity_id: str, current_user=Depends(get_curre
 
 @router.get("/jobs/interview-prep")
 def get_interview_prep(current_user=Depends(get_current_user)):
+    """Return project-grounded, role-specific, and STAR behavioral interview prompts."""
     with get_db() as db:
         ctx = load_student_context(db, current_user["id"])
         role_id = ctx["profile"].get("target_role_id") or "backend-distributed"
@@ -183,6 +187,7 @@ def get_interview_prep(current_user=Depends(get_current_user)):
 
 @router.post("/jobs/interview-evaluate")
 def evaluate_interview_answer(payload: InterviewEvaluateInput, current_user=Depends(get_current_user)):
+    """Evaluate a single interview answer for depth, metrics, and trade-off reasoning."""
     answer = payload.answer.strip()
     words = len(answer.split())
     if words < 8:
@@ -228,6 +233,7 @@ def evaluate_interview_answer(payload: InterviewEvaluateInput, current_user=Depe
 
 @router.post("/jobs/interview-followup")
 def generate_interview_followup(payload: InterviewFollowupInput, current_user=Depends(get_current_user)):
+    """Detect missing systems signals in turn 1 and generate a targeted follow-up probe."""
     ans = payload.turn1_answer.strip()
     ans_low = ans.lower()
     has_numbers = any(ch.isdigit() for ch in ans)
@@ -267,6 +273,7 @@ def generate_interview_followup(payload: InterviewFollowupInput, current_user=De
 
 @router.post("/jobs/interview-finalize")
 def finalize_interview_session(payload: InterviewSessionFinalizeInput, current_user=Depends(get_current_user)):
+    """Score a 2-turn mock interview session, persist verdict, and update Career Pulse."""
     uid = current_user["id"]
     now = utc_now()
     combined = (payload.turn1_answer + " " + payload.turn2_answer).strip()
@@ -333,6 +340,7 @@ def finalize_interview_session(payload: InterviewSessionFinalizeInput, current_u
 
 @router.get("/jobs/interview-history")
 def get_interview_history(current_user=Depends(get_current_user)):
+    """Return past mock interview sessions and committee verdicts for the student."""
     with get_db() as db:
         rows = db.execute(
             "SELECT * FROM interview_sessions WHERE user_id = ? ORDER BY created_at DESC LIMIT 10",

@@ -38,8 +38,10 @@ export const LandingPage: React.FC = () => {
     try {
       await demoLogin();
       navigate("/dashboard");
-    } catch (err: any) {
-      setDemoError(err?.message || "Unable to connect to CareerOS server. Please retry in a moment.");
+    } catch (err: unknown) {
+      setDemoError(
+        err instanceof Error ? err.message : "Unable to connect to CareerOS server. Please retry in a moment."
+      );
     } finally {
       setBusy(false);
     }

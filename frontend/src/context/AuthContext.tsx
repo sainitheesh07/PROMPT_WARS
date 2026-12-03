@@ -1,7 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { TrendingUp } from "lucide-react";
 import { apiRequest, getToken, setToken } from "../lib/api";
-import { CareerPulse, StudentProfile, User } from "../types/careeros";
+import { CareerPulse, DashboardPulseResponse, StudentProfile, User } from "../types/careeros";
 
 interface AuthContextValue {
   user: User | null;
@@ -38,7 +38,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return;
     }
     try {
-      const data = await apiRequest("/api/dashboard/pulse");
+      const data = await apiRequest<DashboardPulseResponse>("/api/dashboard/pulse");
       const nextScore = Number(data.career_pulse?.overall_score ?? 0);
       const uid = data.user?.id;
       if (
@@ -76,7 +76,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [refreshSession]);
 
   const login = async (email: string, password: string) => {
-    const data = await apiRequest("/api/auth/login", {
+    const data = await apiRequest<{ access_token: string }>("/api/auth/login", {
       method: "POST",
       body: JSON.stringify({ email, password }),
     });
@@ -85,7 +85,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const register = async (email: string, password: string, full_name: string) => {
-    const data = await apiRequest("/api/auth/register", {
+    const data = await apiRequest<{ access_token: string }>("/api/auth/register", {
       method: "POST",
       body: JSON.stringify({ email, password, full_name }),
     });
@@ -94,14 +94,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const demoLogin = async () => {
-    const data = await apiRequest("/api/auth/demo", { method: "POST" });
+    const data = await apiRequest<{ access_token: string }>("/api/auth/demo", { method: "POST" });
     setToken(data.access_token);
     await refreshSession();
   };
 
   const demoReset = async () => {
     prevPulseRef.current = null;
-    const data = await apiRequest("/api/auth/demo-reset", { method: "POST" });
+    const data = await apiRequest<{ access_token: string }>("/api/auth/demo-reset", { method: "POST" });
     setToken(data.access_token);
     await refreshSession();
   };

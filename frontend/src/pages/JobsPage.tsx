@@ -4,32 +4,38 @@ import { Layout } from "../components/ui/Layout";
 import { Badge } from "../components/ui/Badge";
 import { apiRequest } from "../lib/api";
 import { useAuth } from "../context/AuthContext";
-import { OpportunityItem } from "../types/careeros";
+import {
+  InterviewFinalReport,
+  InterviewPrepResponse,
+  InterviewQuestion,
+  InterviewSessionItem,
+  OpportunityItem,
+} from "../types/careeros";
 
 export const JobsPage: React.FC = () => {
   const { refreshSession } = useAuth();
   const [jobs, setJobs] = useState<OpportunityItem[]>([]);
-  const [prep, setPrep] = useState<any>(null);
-  const [history, setHistory] = useState<any[]>([]);
+  const [prep, setPrep] = useState<InterviewPrepResponse | null>(null);
+  const [history, setHistory] = useState<InterviewSessionItem[]>([]);
   const [tab, setTab] = useState<"matches" | "interview">("matches");
   const [pitches, setPitches] = useState<Record<string, string>>({});
 
   // 2-Turn Adaptive Interview Arena State
-  const [selectedQ, setSelectedQ] = useState<any | null>(null);
+  const [selectedQ, setSelectedQ] = useState<InterviewQuestion | null>(null);
   const [turn1Answer, setTurn1Answer] = useState("");
   const [followupQ, setFollowupQ] = useState("");
   const [detectedGaps, setDetectedGaps] = useState<string[]>([]);
   const [turn2Answer, setTurn2Answer] = useState("");
-  const [finalReport, setFinalReport] = useState<any | null>(null);
+  const [finalReport, setFinalReport] = useState<InterviewFinalReport | null>(null);
   const [stage, setStage] = useState<"turn1" | "turn2" | "done">("turn1");
   const [busy, setBusy] = useState(false);
   const [elapsedSecs, setElapsedSecs] = useState(0);
 
   const loadData = async () => {
     const [jRes, pRes, hRes] = await Promise.all([
-      apiRequest("/api/opportunities?only_jobs=true"),
-      apiRequest("/api/jobs/interview-prep"),
-      apiRequest("/api/jobs/interview-history"),
+      apiRequest<{ opportunities: OpportunityItem[] }>("/api/opportunities?only_jobs=true"),
+      apiRequest<InterviewPrepResponse>("/api/jobs/interview-prep"),
+      apiRequest<{ sessions: InterviewSessionItem[] }>("/api/jobs/interview-history"),
     ]);
     setJobs(jRes.opportunities);
     setPrep(pRes);
@@ -48,7 +54,7 @@ export const JobsPage: React.FC = () => {
     return () => clearInterval(timer);
   }, [tab, stage]);
 
-  const selectQuestion = (q: any) => {
+  const selectQuestion = (q: InterviewQuestion) => {
     setSelectedQ(q);
     setTurn1Answer("");
     setFollowupQ("");
@@ -69,7 +75,7 @@ export const JobsPage: React.FC = () => {
   };
 
   const draftPitch = async (id: string) => {
-    const res = await apiRequest(`/api/opportunities/${id}/pitch`, { method: "POST" });
+    const res = await apiRequest<{ pitch: string }>(`/api/opportunities/${id}/pitch`, { method: "POST" });
     setPitches((prev) => ({ ...prev, [id]: res.pitch }));
   };
 
@@ -78,15 +84,18 @@ export const JobsPage: React.FC = () => {
     if (!selectedQ || !turn1Answer.trim()) return;
     setBusy(true);
     try {
-      const res = await apiRequest("/api/jobs/interview-followup", {
-        method: "POST",
-        body: JSON.stringify({
-          question: selectedQ.question,
-          turn1_answer: turn1Answer,
-          context_type: selectedQ.type,
-          project_id: selectedQ.project_id,
-        }),
-      });
+      const res = await apiRequest<{ followup_question: string; detected_gaps: string[] }>(
+        "/api/jobs/interview-followup",
+        {
+          method: "POST",
+          body: JSON.stringify({
+            question: selectedQ.question,
+            turn1_answer: turn1Answer,
+            context_type: selectedQ.type,
+            project_id: selectedQ.project_id,
+          }),
+        }
+      );
       setFollowupQ(res.followup_question);
       setDetectedGaps(res.detected_gaps || []);
       setStage("turn2");
@@ -100,7 +109,7 @@ export const JobsPage: React.FC = () => {
     if (!selectedQ || !turn2Answer.trim()) return;
     setBusy(true);
     try {
-      const res = await apiRequest("/api/jobs/interview-finalize", {
+      const res = await apiRequest<InterviewFinalReport>("/api/jobs/interview-finalize", {
         method: "POST",
         body: JSON.stringify({
           turn1_question: selectedQ.question,
@@ -255,7 +264,7 @@ export const JobsPage: React.FC = () => {
                   Tied directly to the systems you built in Build & Showcase.
                 </p>
                 <div className="mt-3 space-y-2">
-                  {prep.project_questions.map((q: any) => (
+                  {prep.project_questions.map((q) => (
                     <button
                       key={q.id}
                       type="button"
@@ -278,7 +287,7 @@ export const JobsPage: React.FC = () => {
                   Systems & Behavioral (STAR)
                 </h3>
                 <div className="mt-3 space-y-2">
-                  {[...prep.role_questions, ...prep.behavioral_questions].map((q: any) => (
+                  {[...prep.role_questions, ...prep.behavioral_questions].map((q) => (
                     <button
                       key={q.id}
                       type="button"

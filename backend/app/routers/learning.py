@@ -12,6 +12,7 @@ router = APIRouter(prefix="/api/learning", tags=["Learning Hub"])
 
 @router.get("/resources")
 def get_learning_resources(current_user=Depends(get_current_user)):
+    """List learning resources prioritized by the student's skill gaps."""
     with get_db() as db:
         ctx = load_student_context(db, current_user["id"])
         progress_map = {p["resource_id"]: p for p in ctx["learning"]}
@@ -46,6 +47,7 @@ def get_learning_resources(current_user=Depends(get_current_user)):
 
 @router.post("/progress")
 def update_learning_progress(payload: LearningProgressUpdate, current_user=Depends(get_current_user)):
+    """Log learning minutes and resource completion status."""
     uid = current_user["id"]
     now = utc_now()
     resource = next((r for r in LEARNING_RESOURCES if r["id"] == payload.resource_id), None)
@@ -88,6 +90,7 @@ def update_learning_progress(payload: LearningProgressUpdate, current_user=Depen
 
 @router.get("/quizzes")
 def list_quizzes():
+    """Return available diagnostic skill verification quizzes."""
     quizzes = []
     for topic, bank in QUIZ_BANKS.items():
         quizzes.append(
@@ -106,6 +109,7 @@ def list_quizzes():
 
 @router.post("/quizzes/submit")
 def submit_quiz(payload: QuizSubmission, current_user=Depends(get_current_user)):
+    """Grade a diagnostic quiz and upgrade verified skill state when passed."""
     bank = QUIZ_BANKS.get(payload.topic)
     if not bank:
         raise HTTPException(status_code=404, detail="Quiz topic not found.")

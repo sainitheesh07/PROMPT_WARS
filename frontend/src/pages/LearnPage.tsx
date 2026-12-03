@@ -4,7 +4,7 @@ import { Layout } from "../components/ui/Layout";
 import { Badge } from "../components/ui/Badge";
 import { apiRequest, safeHttpUrl } from "../lib/api";
 import { useAuth } from "../context/AuthContext";
-import { LearningResource } from "../types/careeros";
+import { LearningResource, QuizSubmitResult, SkillQuiz } from "../types/careeros";
 
 export const LearnPage: React.FC = () => {
   const { refreshSession } = useAuth();
@@ -14,15 +14,17 @@ export const LearnPage: React.FC = () => {
   const [difficulty, setDifficulty] = useState("All");
   const [tab, setTab] = useState<"resources" | "quizzes">("resources");
 
-  const [quizzes, setQuizzes] = useState<any[]>([]);
-  const [activeQuiz, setActiveQuiz] = useState<any | null>(null);
+  const [quizzes, setQuizzes] = useState<SkillQuiz[]>([]);
+  const [activeQuiz, setActiveQuiz] = useState<SkillQuiz | null>(null);
   const [answers, setAnswers] = useState<number[]>([]);
-  const [quizResult, setQuizResult] = useState<any | null>(null);
+  const [quizResult, setQuizResult] = useState<QuizSubmitResult | null>(null);
 
   const loadData = async () => {
     const [resData, quizData] = await Promise.all([
-      apiRequest("/api/learning/resources"),
-      apiRequest("/api/learning/quizzes"),
+      apiRequest<{ resources: LearningResource[]; daily_goal_mins: number; total_minutes_logged: number }>(
+        "/api/learning/resources"
+      ),
+      apiRequest<{ quizzes: SkillQuiz[] }>("/api/learning/quizzes"),
     ]);
     setResources(resData.resources);
     setDailyGoal(resData.daily_goal_mins);
@@ -43,7 +45,7 @@ export const LearnPage: React.FC = () => {
     await refreshSession();
   };
 
-  const startQuiz = (q: any) => {
+  const startQuiz = (q: SkillQuiz) => {
     setActiveQuiz(q);
     setAnswers(new Array(q.questions.length).fill(-1));
     setQuizResult(null);
@@ -51,7 +53,7 @@ export const LearnPage: React.FC = () => {
 
   const submitQuiz = async () => {
     if (!activeQuiz || answers.some((a) => a < 0)) return;
-    const res = await apiRequest("/api/learning/quizzes/submit", {
+    const res = await apiRequest<QuizSubmitResult>("/api/learning/quizzes/submit", {
       method: "POST",
       body: JSON.stringify({ topic: activeQuiz.topic, answers }),
     });
@@ -243,7 +245,7 @@ export const LearnPage: React.FC = () => {
                 </div>
 
                 <div className="mt-5 space-y-5">
-                  {activeQuiz.questions.map((q: any, qIdx: number) => (
+                  {activeQuiz.questions.map((q, qIdx: number) => (
                     <div key={qIdx} className="rounded-xl border border-ivory-border bg-white p-4">
                       <div className="text-sm font-semibold">
                         {qIdx + 1}. {q.q}

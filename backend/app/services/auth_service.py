@@ -17,12 +17,14 @@ security_scheme = HTTPBearer(auto_error=False)
 
 
 def hash_password(password: str) -> str:
+    """Hash a plaintext password using PBKDF2-HMAC-SHA256 with a random 16-byte salt."""
     salt = os.urandom(16).hex()
     dk = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt.encode("utf-8"), 120000)
     return "%s$%s" % (salt, dk.hex())
 
 
 def verify_password(password: str, stored_hash: str) -> bool:
+    """Verify a plaintext password against a stored salt$hash string in constant time."""
     try:
         salt, expected_hex = stored_hash.split("$", 1)
     except ValueError:
@@ -41,6 +43,7 @@ def _b64url_decode(data: str) -> bytes:
 
 
 def create_access_token(user_id: str, email: str, expires_in_seconds: int = 86400 * 7) -> str:
+    """Create a signed HS256 JWT access token for the given user."""
     header = {"alg": "HS256", "typ": "JWT"}
     payload = {
         "sub": user_id,
@@ -56,6 +59,7 @@ def create_access_token(user_id: str, email: str, expires_in_seconds: int = 8640
 
 
 def decode_access_token(token: str) -> Optional[Dict[str, Any]]:
+    """Validate HS256 signature, header type, and expiration of a JWT access token."""
     try:
         parts = token.split(".")
         if len(parts) != 3:
@@ -73,13 +77,14 @@ def decode_access_token(token: str) -> Optional[Dict[str, Any]]:
         if int(payload.get("exp", 0)) < int(time.time()):
             return None
         return payload
-    except Exception:
+    except (ValueError, TypeError, json.JSONDecodeError, UnicodeDecodeError):
         return None
 
 
 def get_current_user(
     credentials: Optional[HTTPAuthorizationCredentials] = Depends(security_scheme),
 ) -> Dict[str, Any]:
+    """Resolve and return the authenticated user from the Bearer JWT credential."""
     if not credentials or not credentials.credentials:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,

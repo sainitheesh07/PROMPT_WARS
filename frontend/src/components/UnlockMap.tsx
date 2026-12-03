@@ -26,7 +26,13 @@ export const UnlockMap: React.FC = () => {
   const [selectedId, setSelectedId] = useState<string | null>(null);
 
   useEffect(() => {
-    apiRequest("/api/analytics/unlock-graph").then((res) => {
+    apiRequest<{
+      target_role: string;
+      skills: UnlockNode[];
+      projects: UnlockNode[];
+      opportunities: UnlockNode[];
+      edges: { from: string; to: string }[];
+    }>("/api/analytics/unlock-graph").then((res) => {
       setGraph(res);
       const firstGap = res.skills?.find((s: UnlockNode) => s.status === "gap");
       if (firstGap) setSelectedId(firstGap.id);

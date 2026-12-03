@@ -24,6 +24,7 @@ def _slugify(name: str) -> str:
 
 @router.post("/register")
 def register(payload: UserRegister):
+    """Register a new student account and issue an access token."""
     email = payload.email.strip().lower()
     with get_db() as db:
         exists = db.execute("SELECT id FROM users WHERE email = ?", (email,)).fetchone()
@@ -56,6 +57,7 @@ def register(payload: UserRegister):
 
 @router.post("/login")
 def login(payload: UserLogin):
+    """Authenticate an existing student account and return a JWT token."""
     email = payload.email.strip().lower()
     with get_db() as db:
         row = db.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
@@ -68,6 +70,7 @@ def login(payload: UserLogin):
 
 @router.post("/demo")
 def demo_login():
+    """Sign in to the seeded demo student workspace."""
     with get_db() as db:
         demo_id = ensure_demo_user(db)
         row = db.execute("SELECT id, email FROM users WHERE id = ?", (demo_id,)).fetchone()
@@ -78,6 +81,7 @@ def demo_login():
 
 @router.post("/demo-reset")
 def demo_reset():
+    """Reset the demo student workspace to its clean initial state."""
     with get_db() as db:
         demo_id = seed_demo_user(db)
         row = db.execute("SELECT id, email FROM users WHERE id = ?", (demo_id,)).fetchone()
@@ -88,6 +92,7 @@ def demo_reset():
 
 @router.get("/me")
 def me(current_user=Depends(get_current_user)):
+    """Return the authenticated student's user and profile records."""
     with get_db() as db:
         ctx = load_student_context(db, current_user["id"])
         return {"user": ctx["user"], "profile": ctx["profile"]}

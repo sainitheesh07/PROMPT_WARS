@@ -7,6 +7,7 @@ from app.services.scoring_engine import compute_career_pulse, score_opportunity_
 
 
 def build_agent_response(ctx: Dict[str, Any], user_message: str) -> Dict[str, Any]:
+    """Generate a context-aware AI Career Agent response with 1-click actions."""
     user = ctx["user"]
     profile = ctx["profile"]
     skills = ctx["skills"]

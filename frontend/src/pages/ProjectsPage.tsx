@@ -4,15 +4,15 @@ import { Layout } from "../components/ui/Layout";
 import { Badge } from "../components/ui/Badge";
 import { apiRequest, safeHttpUrl } from "../lib/api";
 import { useAuth } from "../context/AuthContext";
-import { ProjectItem } from "../types/careeros";
+import { GitHubInspectionResult, ProjectBlueprint, ProjectItem } from "../types/careeros";
 
 export const ProjectsPage: React.FC = () => {
   const { refreshSession } = useAuth();
   const [projects, setProjects] = useState<ProjectItem[]>([]);
-  const [recommendations, setRecommendations] = useState<any[]>([]);
+  const [recommendations, setRecommendations] = useState<ProjectBlueprint[]>([]);
   const [targetRole, setTargetRole] = useState("");
   const [evaluatingId, setEvaluatingId] = useState<string | null>(null);
-  const [ghInspectById, setGhInspectById] = useState<Record<string, any>>({});
+  const [ghInspectById, setGhInspectById] = useState<Record<string, GitHubInspectionResult>>({});
   const [scanningId, setScanningId] = useState<string | null>(null);
   const [showCreate, setShowCreate] = useState(false);
 
@@ -25,8 +25,8 @@ export const ProjectsPage: React.FC = () => {
 
   const loadAll = async () => {
     const [pRes, rRes] = await Promise.all([
-      apiRequest("/api/projects"),
-      apiRequest("/api/projects/recommendations"),
+      apiRequest<{ projects: ProjectItem[] }>("/api/projects"),
+      apiRequest<{ recommendations: ProjectBlueprint[]; target_role: string }>("/api/projects/recommendations"),
     ]);
     setProjects(pRes.projects);
     setRecommendations(rRes.recommendations);
@@ -37,7 +37,7 @@ export const ProjectsPage: React.FC = () => {
     loadAll();
   }, []);
 
-  const launchBlueprint = async (bp: any) => {
+  const launchBlueprint = async (bp: ProjectBlueprint) => {
     await apiRequest("/api/projects", {
       method: "POST",
       body: JSON.stringify({
@@ -106,9 +106,12 @@ export const ProjectsPage: React.FC = () => {
   const evaluateProject = async (projId: string) => {
     setEvaluatingId(projId);
     try {
-      const res = await apiRequest(`/api/projects/${projId}/evaluate`, { method: "POST" });
+      const res = await apiRequest<{ evaluation?: { github_inspection?: GitHubInspectionResult } }>(
+        `/api/projects/${projId}/evaluate`,
+        { method: "POST" }
+      );
       if (res.evaluation?.github_inspection) {
-        setGhInspectById((prev) => ({ ...prev, [projId]: res.evaluation.github_inspection }));
+        setGhInspectById((prev) => ({ ...prev, [projId]: res.evaluation!.github_inspection! }));
       }
       await loadAll();
       await refreshSession();
@@ -121,7 +124,7 @@ export const ProjectsPage: React.FC = () => {
     if (!proj.github_url) return;
     setScanningId(proj.id);
     try {
-      const res = await apiRequest("/api/projects/verify-github", {
+      const res = await apiRequest<GitHubInspectionResult>("/api/projects/verify-github", {
         method: "POST",
         body: JSON.stringify({ github_url: proj.github_url }),
       });

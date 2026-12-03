@@ -31,7 +31,17 @@ export const DiscoverPage: React.FC = () => {
 
   useEffect(() => {
     const controller = new AbortController();
-    apiRequest("/api/discovery/roles", { signal: controller.signal })
+    apiRequest<{
+      roles: CareerRoleMatch[];
+      target_role_id: string;
+      last_answers?: {
+        interests?: string[];
+        preferred_work_style?: string;
+        math_comfort?: number;
+        coding_comfort?: number;
+        design_comfort?: number;
+      };
+    }>("/api/discovery/roles", { signal: controller.signal })
       .then((res) => {
         setRoles(res.roles);
         setTargetRoleId(res.target_role_id);
@@ -54,7 +64,7 @@ export const DiscoverPage: React.FC = () => {
     e.preventDefault();
     setRunning(true);
     try {
-      const res = await apiRequest("/api/discovery/assess", {
+      const res = await apiRequest<{ recommendations: CareerRoleMatch[] }>("/api/discovery/assess", {
         method: "POST",
         body: JSON.stringify({
           interests,

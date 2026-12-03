@@ -19,7 +19,7 @@ TEST_DB = os.path.join(BACKEND_DIR, "test_careeros.db")
 os.environ["SQLITE_PATH"] = TEST_DB
 
 from app.database import get_db, init_db
-from app.main import add_security_headers, app, health_check, on_startup
+from app.main import _is_rate_limited, add_security_headers, app, health_check, on_startup, serve_spa
 from app.models.schemas import (
     AgentChatInput,
     CareerSimulationInput,
@@ -404,3 +404,21 @@ def test_schema_indexes_partial_updates_and_ai_fallback():
     fb = AIProviderService._fallback_response("test offline")
     assert fb["ok"] is False
     assert fb["status"]["mode"] == "deterministic_fallback"
+
+
+def test_spa_path_traversal_and_rate_limiter():
+    # Path traversal attempts must never return files outside FRONTEND_DIST
+    resp = serve_spa("../../backend/requirements.txt")
+    assert not hasattr(resp, "path") or "requirements.txt" not in str(resp.path)
+
+    resp_api = None
+    with pytest.raises(HTTPException) as exc_api:
+        resp_api = serve_spa("api/nonexistent")
+    assert exc_api.value.status_code == 404
+    assert resp_api is None
+
+    # Rate limiter allows up to limit and blocks excess requests
+    test_ip = "192.0.2.%d" % (uuid.uuid4().int % 200 + 1)
+    assert _is_rate_limited(test_ip, "/api/auth/login", max_requests=2, window_seconds=60) is False
+    assert _is_rate_limited(test_ip, "/api/auth/login", max_requests=2, window_seconds=60) is False
+    assert _is_rate_limited(test_ip, "/api/auth/login", max_requests=2, window_seconds=60) is True

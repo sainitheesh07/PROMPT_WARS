@@ -10,6 +10,7 @@ JOB_OPPORTUNITIES = tuple(o for o in OPPORTUNITIES_CATALOG if o.get("is_job"))
 
 
 def utc_now() -> str:
+    """Return current UTC timestamp in ISO-8601 format."""
     return datetime.utcnow().isoformat() + "Z"
 
 
@@ -18,11 +19,12 @@ def _parse_json(raw: Optional[str], default: Any) -> Any:
         return default
     try:
         return json.loads(raw)
-    except Exception:
+    except (json.JSONDecodeError, TypeError):
         return default
 
 
 def load_student_context(db, user_id: str) -> Dict[str, Any]:
+    """Load a student's profile, skills, milestones, projects, quizzes, and activity."""
     user = db.execute(
         "SELECT id, email, username, full_name, is_demo, created_at FROM users WHERE id = ?",
         (user_id,),
@@ -75,6 +77,7 @@ def load_student_context(db, user_id: str) -> Dict[str, Any]:
 
 
 def compute_skill_coverage(skills: List[Dict[str, Any]], role_id: str) -> Tuple[float, List[Dict[str, Any]]]:
+    """Compute weighted skill coverage percentage and gap list for a target role."""
     role = ROLE_BY_ID.get(role_id, CAREER_ROLES[0])
     skill_map = {s["skill_name"].lower(): s for s in skills}
     total_weight = 0.0
@@ -116,6 +119,7 @@ def compute_skill_coverage(skills: List[Dict[str, Any]], role_id: str) -> Tuple[
 
 
 def compute_career_pulse(ctx: Dict[str, Any]) -> Dict[str, Any]:
+    """Calculate the 5-dimension weighted Career Pulse readiness score (0-100)."""
     profile = ctx["profile"]
     skills = ctx["skills"]
     milestones = ctx["milestones"]
@@ -242,6 +246,7 @@ def compute_career_pulse(ctx: Dict[str, Any]) -> Dict[str, Any]:
 
 
 def compute_next_best_move(ctx: Dict[str, Any], skill_gaps: List[Dict[str, Any]], role: Dict[str, Any]) -> Dict[str, Any]:
+    """Identify the highest-impact next action to unblock the student's readiness."""
     projects = ctx["projects"]
     milestones = ctx["milestones"]
     profile = ctx["profile"]
@@ -336,6 +341,7 @@ def compute_next_best_move(ctx: Dict[str, Any], skill_gaps: List[Dict[str, Any]]
 
 
 def score_career_discovery(skills: List[Dict[str, Any]], answers: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """Rank all career roles by skill overlap, interests, work style, and comfort levels."""
     interests = set(i.lower().strip() for i in answers.get("interests", []))
     work_style = answers.get("preferred_work_style", "building_systems")
     math_comfort = int(answers.get("math_comfort", 3))
@@ -404,6 +410,7 @@ def generate_adaptive_roadmap(
     timeline_weeks: int = 12,
     hours_per_week: int = 12,
 ) -> List[Dict[str, Any]]:
+    """Generate a phased, timeline-aware roadmap closing the student's biggest role gaps."""
     role = ROLE_BY_ID.get(role_id, CAREER_ROLES[0])
     _, gaps = compute_skill_coverage(skills, role_id)
 
@@ -523,6 +530,7 @@ def insert_roadmap_milestones(db, user_id: str, milestones: List[Dict[str, Any]]
 
 
 def evaluate_project_rubric(project: Dict[str, Any], target_role_id: str) -> Dict[str, Any]:
+    """Score a project on completeness, role relevance, and technical complexity."""
     role = ROLE_BY_ID.get(target_role_id, CAREER_ROLES[0])
     role_skills = set(r["name"].lower() for r in role["required_skills"])
     stack = [s.lower() for s in project.get("tech_stack", [])]
@@ -590,6 +598,7 @@ def evaluate_project_rubric(project: Dict[str, Any], target_role_id: str) -> Dic
 
 
 def score_opportunity_match(ctx: Dict[str, Any], opp: Dict[str, Any]) -> Dict[str, Any]:
+    """Compute student eligibility and skill-match score for an opportunity."""
     profile = ctx["profile"]
     skills = ctx["skills"]
     projects = ctx["projects"]
@@ -658,6 +667,7 @@ def score_opportunity_match(ctx: Dict[str, Any], opp: Dict[str, Any]) -> Dict[st
 
 
 def generate_tailored_pitch(ctx: Dict[str, Any], opp: Dict[str, Any], match_info: Dict[str, Any]) -> str:
+    """Draft a personalized application note grounded in verified skills and projects."""
     user = ctx["user"]
     profile = ctx["profile"]
     projects = ctx["projects"]
@@ -690,6 +700,7 @@ def generate_tailored_pitch(ctx: Dict[str, Any], opp: Dict[str, Any], match_info
 
 
 def match_resume_to_jd(ctx: Dict[str, Any], jd_text: str) -> Dict[str, Any]:
+    """Compare a student's verified profile against a pasted job description."""
     jd_lower = jd_text.lower()
     skills = ctx["skills"]
     projects = ctx["projects"]

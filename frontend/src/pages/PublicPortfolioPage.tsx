@@ -4,16 +4,17 @@ import { Award, ExternalLink } from "lucide-react";
 import { QRCodeSVG } from "qrcode.react";
 import { Badge } from "../components/ui/Badge";
 import { apiRequest, safeHttpUrl } from "../lib/api";
+import { PublicPortfolioResponse } from "../types/careeros";
 
 export const PublicPortfolioPage: React.FC = () => {
   const { username } = useParams();
-  const [data, setData] = useState<any>(null);
+  const [data, setData] = useState<PublicPortfolioResponse | null>(null);
   const [error, setError] = useState("");
 
   useEffect(() => {
     if (!username) return;
     const controller = new AbortController();
-    apiRequest(`/api/portfolio/${username}`, { signal: controller.signal })
+    apiRequest<PublicPortfolioResponse>(`/api/portfolio/${username}`, { signal: controller.signal })
       .then(setData)
       .catch((e) => {
         if (e.name !== "AbortError") setError(e.message);
@@ -91,7 +92,7 @@ export const PublicPortfolioPage: React.FC = () => {
                 <Award className="h-3 w-3" aria-hidden="true" /> Verified: {b}
               </Badge>
             ))}
-            {data.skills.map((s: any) => (
+            {data.skills.map((s) => (
               <Badge key={s.id} variant={s.verified ? "sage" : "neutral"}>
                 {s.verified ? "✓ " : ""}{s.skill_name} ({s.proficiency}%)
               </Badge>
@@ -101,7 +102,7 @@ export const PublicPortfolioPage: React.FC = () => {
 
         <div className="space-y-4">
           <h2 className="font-serif text-xl font-semibold">Featured Builds</h2>
-          {data.projects.map((p: any) => (
+          {data.projects.map((p) => (
             <div key={p.id} className="editorial-card p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h3 className="font-serif text-xl font-semibold">{p.title}</h3>

@@ -4,7 +4,7 @@ import { Layout } from "../components/ui/Layout";
 import { Badge } from "../components/ui/Badge";
 import { apiRequest } from "../lib/api";
 import { useAuth } from "../context/AuthContext";
-import { AIStatus, UserSkill } from "../types/careeros";
+import { AIStatus, ProfileResponse, UserSkill } from "../types/careeros";
 
 export const SettingsPage: React.FC = () => {
   const { refreshSession, demoReset } = useAuth();
@@ -24,8 +24,8 @@ export const SettingsPage: React.FC = () => {
 
   const loadSettings = async () => {
     const [pRes, sysRes] = await Promise.all([
-      apiRequest("/api/profile"),
-      apiRequest("/api/system/status"),
+      apiRequest<ProfileResponse>("/api/profile"),
+      apiRequest<{ ai: AIStatus }>("/api/system/status"),
     ]);
     setFullName(pRes.user.full_name);
     setCollege(pRes.profile.college || "");
@@ -62,7 +62,7 @@ export const SettingsPage: React.FC = () => {
   const addSkill = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newSkillName.trim()) return;
-    const res = await apiRequest("/api/profile/skills", {
+    const res = await apiRequest<{ skills: UserSkill[] }>("/api/profile/skills", {
       method: "POST",
       body: JSON.stringify({
         skill_name: newSkillName,
@@ -76,7 +76,7 @@ export const SettingsPage: React.FC = () => {
   };
 
   const deleteSkill = async (id: string) => {
-    const res = await apiRequest(`/api/profile/skills/${id}`, { method: "DELETE" });
+    const res = await apiRequest<{ skills: UserSkill[] }>(`/api/profile/skills/${id}`, { method: "DELETE" });
     setSkills(res.skills);
     await refreshSession();
   };

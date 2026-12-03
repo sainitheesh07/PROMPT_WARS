@@ -4,6 +4,7 @@ import requests
 
 
 def parse_github_url(url: str) -> Optional[Tuple[str, str]]:
+    """Extract (owner, repo) from a valid GitHub repository URL."""
     if not url:
         return None
     cleaned = url.strip()
@@ -16,6 +17,7 @@ def parse_github_url(url: str) -> Optional[Tuple[str, str]]:
 
 
 def inspect_github_repository(github_url: str) -> Dict[str, Any]:
+    """Inspect a public GitHub repository via GitHub REST API with graceful fallback."""
     parsed = parse_github_url(github_url)
     if not parsed:
         return {
@@ -83,11 +85,11 @@ def inspect_github_repository(github_url: str) -> Dict[str, Any]:
             },
             "html_url": repo_data.get("html_url"),
         }
-    except Exception as exc:
+    except (requests.RequestException, ValueError):
         return {
             "verified": False,
             "source": "github_offline_fallback",
             "owner": owner,
             "repo": repo,
-            "reason": "Network/GitHub API unavailable (%s). Using project rubric fallback." % str(exc)[:70],
+            "reason": "GitHub API unreachable or timed out. Using project rubric fallback.",
         }

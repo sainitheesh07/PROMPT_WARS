@@ -5,11 +5,16 @@ import { Layout } from "../components/ui/Layout";
 import { Badge } from "../components/ui/Badge";
 import { apiRequest, safeHttpUrl } from "../lib/api";
 import { useAuth } from "../context/AuthContext";
+import {
+  IdentityAuditResponse,
+  JDMatchResponse,
+  ProfileResponse,
+} from "../types/careeros";
 
 export const ProfilePage: React.FC = () => {
   const { refreshSession } = useAuth();
-  const [data, setData] = useState<any>(null);
-  const [audit, setAudit] = useState<any>(null);
+  const [data, setData] = useState<ProfileResponse | null>(null);
+  const [audit, setAudit] = useState<IdentityAuditResponse | null>(null);
   const [headline, setHeadline] = useState("");
   const [bio, setBio] = useState("");
   const [githubUrl, setGithubUrl] = useState("");
@@ -17,13 +22,13 @@ export const ProfilePage: React.FC = () => {
   const [jdText, setJdText] = useState(
     "Looking for a Backend Engineering Intern with strong Python, SQL, PostgreSQL, REST APIs, Redis caching, Docker, and Git testing experience."
   );
-  const [jdResult, setJdResult] = useState<any>(null);
+  const [jdResult, setJdResult] = useState<JDMatchResponse | null>(null);
   const [copied, setCopied] = useState(false);
 
   const loadAll = async () => {
     const [pRes, aRes] = await Promise.all([
-      apiRequest("/api/profile"),
-      apiRequest("/api/profile/identity-audit"),
+      apiRequest<ProfileResponse>("/api/profile"),
+      apiRequest<IdentityAuditResponse>("/api/profile/identity-audit"),
     ]);
     setData(pRes);
     setAudit(aRes);
@@ -48,13 +53,13 @@ export const ProfilePage: React.FC = () => {
   };
 
   const generateSummary = async () => {
-    const res = await apiRequest("/api/profile/summary-generate", { method: "POST" });
+    const res = await apiRequest<{ summary: string }>("/api/profile/summary-generate", { method: "POST" });
     setBio(res.summary);
     await loadAll();
   };
 
   const runJdMatch = async () => {
-    const res = await apiRequest("/api/profile/jd-match", {
+    const res = await apiRequest<JDMatchResponse>("/api/profile/jd-match", {
       method: "POST",
       body: JSON.stringify({ job_description: jdText }),
     });
@@ -71,8 +76,8 @@ export const ProfilePage: React.FC = () => {
 
   const publicUrl = `${window.location.origin}/portfolio/${data.user.username}`;
   const verifiedBadges = Array.from(
-    new Set(data.projects.flatMap((p: any) => p.verified_badges || []))
-  ) as string[];
+    new Set(data.projects.flatMap((p) => p.verified_badges || []))
+  );
 
   return (
     <Layout
@@ -131,7 +136,7 @@ export const ProfilePage: React.FC = () => {
               Verified Skills & Proof-of-Work Badges
             </h3>
             <div className="mt-2 flex flex-wrap gap-1.5">
-              {data.skills.map((s: any) => (
+              {data.skills.map((s) => (
                 <Badge key={s.id} variant={s.verified ? "sage" : "neutral"}>
                   {s.verified ? "✓ " : ""}
                   {s.skill_name} ({s.proficiency}%)
@@ -150,7 +155,7 @@ export const ProfilePage: React.FC = () => {
               Verified Engineering Projects
             </h3>
             <div className="mt-2.5 space-y-3">
-              {data.projects.map((p: any) => (
+              {data.projects.map((p) => (
                 <div key={p.id} className="rounded-xl border border-ivory-border bg-white p-4">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="font-serif text-base font-semibold">{p.title}</div>
