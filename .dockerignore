@@ -1,0 +1,10 @@
+.git
+node_modules
+frontend/node_modules
+frontend/dist
+backend/careeros.db
+backend/test_careeros.db
+backend/.env
+__pycache__
+.pytest_cache
+*.log

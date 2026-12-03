@@ -1,0 +1,43 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    background-color: #F5F0E8;
+    color: #252B29;
+    font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  }
+
+  h1, h2, h3, .font-editorial {
+    font-family: "Fraunces", Georgia, serif;
+    letter-spacing: -0.02em;
+  }
+}
+
+@layer components {
+  .editorial-card {
+    @apply bg-ivory-paper border border-ivory-border rounded-xl shadow-editorial;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-vermilion px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-vermilion-hover active:scale-[0.99] disabled:opacity-50;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg border border-ivory-border bg-white px-4 py-2.5 text-sm font-semibold text-charcoal transition hover:border-petrol/40 hover:bg-ivory/60 disabled:opacity-50;
+  }
+
+  .btn-petrol {
+    @apply inline-flex items-center justify-center gap-2 rounded-lg bg-petrol px-4 py-2.5 text-sm font-semibold text-ivory transition hover:bg-petrol-light disabled:opacity-50;
+  }
+}
+
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
+}
